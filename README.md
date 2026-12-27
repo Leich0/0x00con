@@ -1,4 +1,4 @@
-# Eiffel65 — Script Vault
+# Script Vault
 
 A tiny static site for useful, weird, and slightly haunted scripts. Layout borrowed from
 [media.ccc.de](https://media.ccc.de), window chrome borrowed from a 1984 Macintosh.
