@@ -349,6 +349,7 @@ function openAbout() {
 # @date: 2026-12-27</pre>
     <p>Then run <code>node build.mjs</code> (or just push — GitHub Actions bakes and deploys it) and it shows up here.</p>
     <p class="modal-foot" style="margin-top: 4px"><span>Layout: media.ccc.de</span><span>Chrome: 1984 Macintosh</span></p>
+    <p class="about-join">and yeah u can join us add some ridiculous scripts that you have made the first time u started to code&nbsp;<span class="about-join-emoji" aria-hidden="true">✨</span></p>
   </div>`;
   openOverlay(body, "About Script Vault");
 }

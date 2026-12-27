@@ -295,6 +295,7 @@ a {
 
 .feature-body {
   display: block;
+  max-width: 100%;
   height: 74px;
   padding: 6px 7px;
   overflow: hidden;
@@ -325,6 +326,9 @@ a {
 
 .mac-window {
   display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
   background: #fff;
   color: #000;
   border: 2px solid #000;
@@ -504,6 +508,8 @@ main {
   display: flex;
   flex-direction: column;
   gap: 10px;
+  min-width: 0;
+  overflow: hidden;
   padding: 14px;
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -542,10 +548,15 @@ main {
   display: flex;
   align-items: flex-start;
   gap: 12px;
+  min-width: 0;
 }
 
 .card-thumb {
   flex: 0 0 132px;
+  width: 132px;
+  max-width: 132px;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .card-thumb .feature-body {
@@ -556,6 +567,7 @@ main {
 }
 
 .card-desc {
+  min-width: 0;
   margin: 0;
   font-size: 13px;
   line-height: 1.45;
@@ -943,6 +955,22 @@ main {
   overflow-x: auto;
 }
 
+.about-join {
+  margin: 18px 0 0;
+  padding-top: 16px;
+  border-top: 2px solid #000;
+  font-family: var(--font-mac);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: #000;
+}
+
+.about-join-emoji {
+  font-size: 1.15em;
+  line-height: 1;
+}
+
 /* ---------- responsive ---------- */
 
 @media (max-width: 980px) {
@@ -998,6 +1026,8 @@ main {
 
   .card-thumb {
     flex-basis: 120px;
+    width: 120px;
+    max-width: 120px;
   }
 
   .pill {

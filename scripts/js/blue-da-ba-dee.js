@@ -13,4 +13,4 @@ for (let i = 0; i < 8; i++) {
   const c = colors[i % colors.length];
   console.log(`${c}${line.repeat(3)}${reset}`);
 }
-console.log("\nI'm blue. The script is done. You're welcome.");
+console.log("\nI'm blue. The script is done. :)");
