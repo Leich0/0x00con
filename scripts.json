@@ -1,0 +1,104 @@
+[
+  {
+    "id": "bash-scream-sh",
+    "file": "scripts/bash/scream.sh",
+    "folder": "bash",
+    "fileName": "scream.sh",
+    "title": "Scream",
+    "description": "Runs any command and yells its output in ALL CAPS, because quiet output is suspicious.",
+    "tags": [
+      "fun",
+      "prank",
+      "terminal"
+    ],
+    "run": "./scream.sh echo \"hello world\"",
+    "date": "2026-12-20",
+    "language": "Bash",
+    "code": "#!/usr/bin/env bash\n# @title: Scream\n# @description: Runs any command and yells its output in ALL CAPS, because quiet output is suspicious.\n# @tags: fun, prank, terminal\n# @run: ./scream.sh echo \"hello world\"\n# @date: 2026-12-20\n\n\"$@\" 2>&1 | tr '[:lower:]' '[:upper:]'\n"
+  },
+  {
+    "id": "python-excuse-generator-py",
+    "file": "scripts/python/excuse-generator.py",
+    "folder": "python",
+    "fileName": "excuse-generator.py",
+    "title": "Excuse Generator",
+    "description": "Prints a random, extremely plausible excuse for why the code doesn't work.",
+    "tags": [
+      "fun",
+      "python",
+      "generator"
+    ],
+    "run": "python3 excuse-generator.py",
+    "date": "2026-12-14",
+    "language": "Python",
+    "code": "#!/usr/bin/env python3\n# @title: Excuse Generator\n# @description: Prints a random, extremely plausible excuse for why the code doesn't work.\n# @tags: fun, python, generator\n# @run: python3 excuse-generator.py\n# @date: 2026-12-14\n\nimport random\n\nSUBJECTS = [\"the cache\", \"the DNS\", \"a stale build\", \"the staging server\", \"cosmic rays\"]\nVERBS = [\"didn't refresh\", \"is lying\", \"is haunted\", \"timed out\", \"ate the config\"]\nENDINGS = [\"again.\", \"on purpose.\", \"only on Tuesdays.\", \"when nobody is watching.\", \"between 3 and 4 pm.\"]\n\nprint(f\"It's not a bug: {random.choice(SUBJECTS)} {random.choice(VERBS)} {random.choice(ENDINGS)}\")\n"
+  },
+  {
+    "id": "js-blue-da-ba-dee-js",
+    "file": "scripts/js/blue-da-ba-dee.js",
+    "folder": "js",
+    "fileName": "blue-da-ba-dee.js",
+    "title": "Blue Da Ba Dee",
+    "description": "Paints your terminal blue-ish and prints a certain 1999 earworm. You have been warned.",
+    "tags": [
+      "fun",
+      "music",
+      "eiffel65"
+    ],
+    "run": "node blue-da-ba-dee.js",
+    "date": "2026-12-01",
+    "language": "JavaScript",
+    "code": "#!/usr/bin/env node\n// @title: Blue Da Ba Dee\n// @description: Paints your terminal blue-ish and prints a certain 1999 earworm. You have been warned.\n// @tags: fun, music, eiffel65\n// @run: node blue-da-ba-dee.js\n// @date: 2026-12-01\n\nconst colors = [\"\\x1b[44m\", \"\\x1b[104m\", \"\\x1b[46m\", \"\\x1b[94m\"];\nconst reset = \"\\x1b[0m\";\nconst line = \"  da ba dee da ba di  \";\n\nfor (let i = 0; i < 8; i++) {\n  const c = colors[i % colors.length];\n  console.log(`${c}${line.repeat(3)}${reset}`);\n}\nconsole.log(\"\\nI'm blue. The script is done. You're welcome.\");\n"
+  },
+  {
+    "id": "bash-disk-usage-sh",
+    "file": "scripts/bash/disk-usage.sh",
+    "folder": "bash",
+    "fileName": "disk-usage.sh",
+    "title": "Disk Usage Detective",
+    "description": "Lists the 10 biggest folders under a path so you can find what's eating your disk.",
+    "tags": [
+      "linux",
+      "disk",
+      "useful"
+    ],
+    "run": "./disk-usage.sh [path]",
+    "date": "2026-11-02",
+    "language": "Bash",
+    "code": "#!/usr/bin/env bash\n# @title: Disk Usage Detective\n# @description: Lists the 10 biggest folders under a path so you can find what's eating your disk.\n# @tags: linux, disk, useful\n# @run: ./disk-usage.sh [path]\n# @date: 2026-11-02\n\ntarget=\"${1:-.}\"\ndu -h --max-depth=1 \"$target\" 2>/dev/null | sort -hr | head -n 10\n"
+  },
+  {
+    "id": "python-rename-files-py",
+    "file": "scripts/python/rename-files.py",
+    "folder": "python",
+    "fileName": "rename-files.py",
+    "title": "Batch Renamer",
+    "description": "Renames files in the current folder with a find/replace pair, showing a dry-run preview first.",
+    "tags": [
+      "files",
+      "useful",
+      "regex"
+    ],
+    "run": "python3 rename-files.py \"old\" \"new\" [--apply]",
+    "date": "2026-10-18",
+    "language": "Python",
+    "code": "#!/usr/bin/env python3\n# @title: Batch Renamer\n# @description: Renames files in the current folder with a find/replace pair, showing a dry-run preview first.\n# @tags: files, useful, regex\n# @run: python3 rename-files.py \"old\" \"new\" [--apply]\n# @date: 2026-10-18\n\nimport re\nimport sys\nfrom pathlib import Path\n\nif len(sys.argv) < 3:\n    sys.exit(\"usage: rename-files.py FIND REPLACE [--apply]\")\n\nfind, replace = sys.argv[1], sys.argv[2]\napply = \"--apply\" in sys.argv[3:]\nfor path in sorted(Path(\".\").iterdir()):\n    if path.is_file():\n        new_name = re.sub(find, replace, path.name)\n        if new_name != path.name:\n            print(f\"{path.name} -> {new_name}\")\n            if apply:\n                path.rename(path.with_name(new_name))\n"
+  },
+  {
+    "id": "js-debounce-js",
+    "file": "scripts/js/debounce.js",
+    "folder": "js",
+    "fileName": "debounce.js",
+    "title": "Debounce",
+    "description": "The tiny debounce function you keep re-writing in every project. Zero dependencies.",
+    "tags": [
+      "snippet",
+      "useful",
+      "browser"
+    ],
+    "run": "import { debounce } from \"./debounce.js\";",
+    "date": "2026-09-09",
+    "language": "JavaScript",
+    "code": "// @title: Debounce\n// @description: The tiny debounce function you keep re-writing in every project. Zero dependencies.\n// @tags: snippet, useful, browser\n// @run: import { debounce } from \"./debounce.js\";\n// @date: 2026-09-09\n\nexport function debounce(fn, wait = 250) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), wait);\n  };\n}\n"
+  }
+]

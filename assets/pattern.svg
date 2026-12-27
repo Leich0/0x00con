@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="300" viewBox="0 0 420 300" fill="none" stroke="#2a4a22" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- doodle pattern inspired by the ccc hero wallpaper, drawn from scratch -->
+  <g opacity="0.85">
+    <!-- terminal window -->
+    <rect x="18" y="20" width="68" height="46" rx="3"/>
+    <path d="M18 31h68"/>
+    <path d="M27 42l7 6-7 6M39 54h13"/>
+    <!-- floppy -->
+    <path d="M120 14h34l10 10v36h-44z"/>
+    <path d="M130 14v16h22V14"/>
+    <rect x="132" y="39" width="20" height="17"/>
+    <!-- curly braces -->
+    <path d="M222 20c-8 0-8 8-8 12s-4 6-8 6c4 0 8 2 8 6s0 12 8 12"/>
+    <path d="M256 20c8 0 8 8 8 12s4 6 8 6c-4 0-8 2-8 6s0 12-8 12"/>
+    <!-- bug -->
+    <ellipse cx="330" cy="42" rx="14" ry="18"/>
+    <path d="M316 34l-10-6M344 34l10-6M316 46l-11 0M344 46l11 0M318 54l-9 8M342 54l9 8"/>
+    <path d="M322 26c2-8 14-8 16 0"/>
+    <!-- coffee cup -->
+    <path d="M382 30h26v22a10 10 0 0 1-10 10h-6a10 10 0 0 1-10-10z"/>
+    <path d="M408 36h6a7 7 0 0 1 0 14h-6"/>
+    <path d="M388 22c0-5 5-5 5-10M397 22c0-5 5-5 5-10"/>
+  </g>
+  <g opacity="0.8">
+    <!-- monitor -->
+    <rect x="30" y="110" width="62" height="46" rx="4"/>
+    <rect x="36" y="116" width="50" height="32"/>
+    <path d="M50 156v10M72 156v10M42 166h38"/>
+    <path d="M45 128l8 7-8 7M58 142h14"/>
+    <!-- script page -->
+    <path d="M132 100h38l14 14v52h-52z"/>
+    <path d="M170 100v14h14"/>
+    <path d="M142 124h26M142 134h32M142 144h24M142 154h30M142 164h18"/>
+    <!-- gear -->
+    <circle cx="236" cy="128" r="17"/>
+    <circle cx="236" cy="128" r="6"/>
+    <path d="M236 104v7M236 145v7M212 128h7M253 128h7M219 111l5 5M248 140l5 5M253 111l-5 5M224 140l-5 5"/>
+    <!-- music note -->
+    <path d="M300 172v-42l26-8v42"/>
+    <circle cx="291" cy="172" r="9"/>
+    <circle cx="317" cy="164" r="9"/>
+    <path d="M300 142l26-8"/>
+    <!-- arrow -->
+    <path d="M354 118h42M380 104l16 14-16 14"/>
+    <path d="M352 148h34M370 138l14 10-14 10"/>
+  </g>
+  <g opacity="0.8">
+    <!-- trash can -->
+    <path d="M30 230h46l-6 54H36z"/>
+    <path d="M24 230h58M42 222h22M44 242v30M56 242v30"/>
+    <!-- planet / circle -->
+    <circle cx="150" cy="248" r="22"/>
+    <path d="M118 248h64M150 226c10 8 10 36 0 44M150 226c-10 8-10 36 0 44"/>
+    <!-- robot head -->
+    <rect x="220" y="220" width="54" height="42" rx="6"/>
+    <path d="M247 220v-12M241 202a6 6 0 1 1 12 0"/>
+    <circle cx="236" cy="238" r="5"/>
+    <circle cx="258" cy="238" r="5"/>
+    <path d="M236 252h22M220 240h-10M274 240h10"/>
+    <!-- cassette -->
+    <rect x="322" y="226" width="68" height="42" rx="4"/>
+    <circle cx="342" cy="244" r="7"/>
+    <circle cx="370" cy="244" r="7"/>
+    <path d="M334 268l6-10h32l6 10"/>
+    <!-- stars / sparkles -->
+    <path d="M330 124l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+    <path d="M94 76l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+    <path d="M288 70l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+    <circle cx="108" cy="192" r="4"/>
+    <circle cx="392" cy="186" r="4"/>
+    <path d="M74 96l10-10M384 96l-8-8"/>
+  </g>
+</svg>

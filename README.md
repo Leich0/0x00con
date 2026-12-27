@@ -1,0 +1,49 @@
+# Eiffel65 — Script Vault
+
+A tiny static site for useful, weird, and slightly haunted scripts. Layout borrowed from
+[media.ccc.de](https://media.ccc.de), window chrome borrowed from a 1984 Macintosh.
+
+- `scripts/` — the actual scripts, grouped by language (`bash/`, `python/`, `js/`, ...)
+- `scripts.json` — generated index of every script (title, description, tags, code, ...)
+- `index.html`, `style.css`, `app.js` — the site (plain HTML/CSS/JS, no framework)
+- `build.mjs` — scans `scripts/` and bakes `scripts.json`
+- `.github/workflows/pages.yml` — builds and deploys to GitHub Pages on push
+
+## Adding a script
+
+1. Drop a file in `scripts/<language>/` with a header comment at the top:
+
+```bash
+#!/usr/bin/env bash
+# @title: Scream
+# @description: Runs any command and yells its output in ALL CAPS.
+# @tags: fun, prank, terminal
+# @run: ./scream.sh echo "hello world"
+# @date: 2026-12-20
+```
+
+Use `#` for Bash/Python, `//` for JS/CSS, `--` for Lua/SQL — the parser accepts all three.
+Only `@title` and `@description` are required; the rest are optional.
+
+2. Run `node build.mjs`.
+3. Preview with `node build.mjs --serve` and open <http://localhost:4173>.
+
+That's it — search, filters, previews, the modal and the copy button pick it up automatically.
+
+## Deploying
+
+Push to `main` (or `master`) and enable **Settings → Pages → Source: GitHub Actions**.
+The workflow runs `node build.mjs` and publishes the folder.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `node build.mjs` | Regenerates `scripts.json` from `scripts/` |
+| `node build.mjs --serve` | Builds, then serves the site on port 4173 |
+
+## Notes
+
+- "Popular" is ranked by how many times you opened/copied scripts (stored locally in your browser).
+- `scripts.json` is a plain static file, so it also works as a tiny raw feed.
+- No build dependencies — Node 18+ only.

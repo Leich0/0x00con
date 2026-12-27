@@ -1,0 +1,486 @@
+// Script Vault — tiny vanilla JS app: loads scripts.json, renders filters + Mac-style modals.
+
+const state = {
+  scripts: [],
+  view: "recent",
+  query: "",
+  copyCounts: loadStore("vault-copies"),
+  openCounts: loadStore("vault-opens"),
+};
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+
+const ICON_CLOCK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>`;
+const ICON_COPY = `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="1"/><path d="M5 15V4h11"/></svg>`;
+
+const HEADER_RE = /^\s*(?:#|\/\/|--)\s*@\w+\s*:/;
+
+function loadStore(key) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveStore(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    /* private mode, ignore */
+  }
+}
+
+function esc(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
+}
+
+function previewCode(code) {
+  return code
+    .split("\n")
+    .filter((line) => !HEADER_RE.test(line) && line.trim() !== "")
+    .slice(0, 7)
+    .join("\n");
+}
+
+function miniWindow(script) {
+  return `<span class="mac-window"><span class="mac-titlebar"><span class="mac-close"></span><span class="mac-title">${esc(script.fileName)}</span></span><span class="feature-body">${esc(previewCode(script.code))}</span></span>`;
+}
+
+/* ---------- syntax highlighting (tiny, dependency-free) ---------- */
+
+const KEYWORDS = {
+  Bash: "if|then|else|elif|fi|for|in|do|done|while|until|case|esac|function|return|exit|local|export|echo|read|set",
+  Zsh: "if|then|else|elif|fi|for|in|do|done|while|until|case|esac|function|return|exit|local|export|echo|read|set",
+  Python:
+    "and|as|assert|async|await|break|class|continue|def|del|elif|else|except|finally|for|from|global|if|import|in|is|lambda|None|nonlocal|not|or|pass|raise|return|True|False|try|while|with|yield",
+  JavaScript:
+    "async|await|break|case|catch|class|const|continue|default|delete|do|else|export|extends|false|finally|for|from|function|if|import|in|instanceof|let|new|null|of|return|static|super|switch|this|throw|true|try|typeof|undefined|var|void|while|yield",
+};
+KEYWORDS.TypeScript = KEYWORDS.JavaScript;
+
+const STRING_RE = [
+  '"""[\\s\\S]*?"""',
+  "'''[\\s\\S]*?'''",
+  '"(?:\\\\.|[^"\\\\\\n])*"',
+  "'(?:\\\\.|[^'\\\\\\n])*'",
+  '`(?:\\\\.|[^`\\\\])*`',
+].join("|");
+
+function highlight(code, language) {
+  const hashComments = language === "Python" || language === "Bash" || language === "Zsh" || language === "Ruby";
+  const parts = [
+    { cls: "tok-comment", re: hashComments ? "#[^\\n]*" : "\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/" },
+    { cls: "tok-string", re: STRING_RE },
+    { cls: "tok-number", re: "\\b\\d+(?:\\.\\d+)?\\b" },
+  ];
+  if (language === "Bash" || language === "Zsh") {
+    parts.push({ cls: "tok-var", re: "\\$\\w+|\\$\\{[^}]+\\}" });
+  }
+  if (KEYWORDS[language]) {
+    parts.push({ cls: "tok-keyword", re: `\\b(?:${KEYWORDS[language]})\\b` });
+  }
+
+  const full = new RegExp(parts.map((p) => `(${p.re})`).join("|"), "g");
+  let out = "";
+  let last = 0;
+  let match;
+  while ((match = full.exec(code))) {
+    if (match.index > last) out += esc(code.slice(last, match.index));
+    const idx = parts.findIndex((_, i) => match[i + 1] !== undefined);
+    const cls = parts[idx]?.cls ?? "";
+    out += `<span class="${cls}">${esc(match[0])}</span>`;
+    last = match.index + match[0].length;
+    if (match[0].length === 0) full.lastIndex++;
+  }
+  if (last < code.length) out += esc(code.slice(last));
+  return out;
+}
+
+/* ---------- data helpers ---------- */
+
+function languages() {
+  return [...new Set(state.scripts.map((s) => s.language))].sort();
+}
+
+function popularity(script) {
+  return (state.copyCounts[script.id] || 0) * 3 + (state.openCounts[script.id] || 0);
+}
+
+function matches(script, query) {
+  if (!query) return true;
+  const haystack = [script.title, script.description, script.language, script.fileName, ...script.tags].join(" ").toLowerCase();
+  return query.split(/\s+/).every((word) => haystack.includes(word));
+}
+
+function sortByDate(list) {
+  return [...list].sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+}
+
+/* ---------- rendering ---------- */
+
+function renderStats() {
+  const lines = state.scripts.reduce((sum, s) => sum + s.code.split("\n").length, 0);
+  $("#stats").textContent = `${state.scripts.length} scripts in ${languages().length} languages — ${lines} lines of code, baked into one flat scripts.json.`;
+}
+
+function renderHero() {
+  const sorted = sortByDate(state.scripts);
+  $("#heroTitle").textContent = `Script Vault — ${state.scripts.length} scripts, mostly harmless`;
+
+  const featured = sorted.slice(0, 5);
+  $("#featured").innerHTML = featured
+    .map(
+      (s) => `<button type="button" class="feature" data-open="${esc(s.id)}" title="Open ${esc(s.title)}">
+        ${miniWindow(s)}
+        <span class="feature-label">${esc(s.title)}</span>
+      </button>`,
+    )
+    .join("");
+
+  const dots = Math.max(5, Math.min(9, state.scripts.length));
+  const active = Math.floor(dots / 2);
+  $("#heroDots").innerHTML = Array.from(
+    { length: dots },
+    (_, i) => `<span class="dot${i === active ? " active" : ""}"></span>`,
+  ).join("");
+}
+
+function cardHtml(script) {
+  const copies = state.copyCounts[script.id] || 0;
+  const tags = script.tags
+    .slice(0, 3)
+    .map((t) => `<span class="tag">#${esc(t)}</span>`)
+    .join("");
+  return `<article class="card" data-open="${esc(script.id)}" tabindex="0" role="button" aria-label="Open ${esc(script.title)}">
+    <button class="card-title" type="button">${esc(script.title)}</button>
+    <div class="card-top">
+      <div class="card-thumb">${miniWindow(script)}</div>
+      <p class="card-desc">${esc(script.description)}</p>
+    </div>
+    <div class="card-meta">
+      <span class="meta-item">${ICON_CLOCK}${esc(script.date)}</span>
+      <span class="lang-badge">${esc(script.language)}</span>
+      ${tags}
+      ${copies ? `<span class="meta-item">${ICON_COPY}${copies}×</span>` : ""}
+    </div>
+  </article>`;
+}
+
+function gridHtml(list) {
+  return `<div class="grid">${list.map(cardHtml).join("")}</div>`;
+}
+
+function renderContent() {
+  const content = $("#content");
+  const query = state.query.trim().toLowerCase();
+  const filtered = state.scripts.filter((s) => matches(s, query));
+
+  let heading = "";
+  let moreAction = "";
+  let moreLabel = "";
+  let body = "";
+
+  if (query) {
+    heading = `Results for “${state.query.trim()}” <span class="group-count">${filtered.length}</span>`;
+    moreAction = "clear";
+    moreLabel = "Clear search";
+    const list = sortByDate(filtered);
+    body = list.length
+      ? gridHtml(list)
+      : `<div class="empty"><strong>Nothing in the vault matches that.</strong>Try a different word, tag, or language.</div>`;
+  } else if (state.view === "browse") {
+    heading = "Browse by language";
+    moreAction = "all";
+    moreLabel = "All scripts →";
+    const langs = languages();
+    body = langs
+      .map((lang) => {
+        const list = sortByDate(state.scripts.filter((s) => s.language === lang));
+        return `<div class="group">
+          <h3 class="group-head">${esc(lang)} <span class="group-count">${list.length}</span></h3>
+          ${gridHtml(list)}
+        </div>`;
+      })
+      .join("");
+  } else {
+    let list;
+    if (state.view === "popular") {
+      heading = "Popular scripts";
+      moreAction = "all";
+      moreLabel = "All scripts →";
+      list = [...filtered].sort(
+        (a, b) => popularity(b) - popularity(a) || b.date.localeCompare(a.date) || a.title.localeCompare(b.title),
+      );
+    } else if (state.view === "all") {
+      heading = "All scripts";
+      list = [...filtered].sort((a, b) => a.title.localeCompare(b.title));
+    } else {
+      heading = "Recently added";
+      moreAction = "all";
+      moreLabel = "All scripts →";
+      list = sortByDate(filtered);
+    }
+    body = list.length
+      ? gridHtml(list)
+      : `<div class="empty"><strong>The vault is empty.</strong>Drop a script into <code>scripts/&lt;language&gt;/</code>, add a header, and run <code>node build.mjs</code>.</div>`;
+  }
+
+  const moreHtml = moreAction
+    ? `<button type="button" class="more" data-more="${moreAction}">${esc(moreLabel)}</button>`
+    : "";
+
+  content.innerHTML = `<div class="section-head"><h2>${heading}</h2>${moreHtml}</div>${body}`;
+}
+
+function updatePills() {
+  $$(".pill").forEach((pill) => {
+    pill.classList.toggle("active", pill.dataset.view === state.view && !state.query.trim());
+  });
+}
+
+function renderAll() {
+  renderStats();
+  renderHero();
+  renderContent();
+  updatePills();
+}
+
+/* ---------- modal ---------- */
+
+const overlay = $("#overlay");
+let lastFocused = null;
+
+function closeOverlay() {
+  if (overlay.hidden) return;
+  overlay.hidden = true;
+  overlay.innerHTML = "";
+  document.body.classList.remove("no-scroll");
+  lastFocused?.focus?.();
+  lastFocused = null;
+  renderContent();
+}
+
+function openOverlay(html, title) {
+  if (overlay.hidden) lastFocused = document.activeElement;
+  overlay.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+    <div class="modal-titlebar">
+      <button type="button" class="modal-close" aria-label="Close" data-close></button>
+      <span class="modal-title">${esc(title)}</span>
+    </div>
+    ${html}
+  </div>`;
+  overlay.hidden = false;
+  document.body.classList.add("no-scroll");
+  $(".modal-close", overlay)?.focus();
+}
+
+function openScript(id) {
+  const script = state.scripts.find((s) => s.id === id);
+  if (!script) return;
+
+  state.openCounts[id] = (state.openCounts[id] || 0) + 1;
+  saveStore("vault-opens", state.openCounts);
+
+  const lines = script.code.split("\n").length;
+  const gutter = Array.from({ length: lines }, (_, i) => i + 1).join("\n");
+  const copies = state.copyCounts[id] || 0;
+  const tags = script.tags.map((t) => `<span class="modal-tag">#${esc(t)}</span>`).join("");
+  const run = script.run
+    ? `<div class="modal-run"><span class="label">RUN</span><span>${esc(script.run)}</span></div>`
+    : "";
+
+  const body = `<div class="modal-scroll">
+    <div class="modal-head">
+      <h2>${esc(script.title)}</h2>
+      <span class="lang-badge">${esc(script.language)}</span>
+    </div>
+    <p class="modal-desc">${esc(script.description)}</p>
+    ${tags ? `<div class="modal-tags">${tags}</div>` : ""}
+    ${run}
+    <div class="code-head">
+      <span class="filepath">${esc(script.file)}</span>
+      <button type="button" class="mac-btn" data-copy>${ICON_COPY}<span>Copy</span></button>
+    </div>
+    <div class="code-wrap">
+      <pre class="code-gutter" aria-hidden="true">${gutter}</pre>
+      <pre class="code-pre"><code>${highlight(script.code, script.language)}</code></pre>
+    </div>
+    <div class="modal-foot">
+      <span>added ${esc(script.date)} · ${lines} lines</span>
+      <span data-copy-count>${copies ? `copied ${copies}×` : "never copied yet"}</span>
+    </div>
+  </div>`;
+
+  openOverlay(body, script.fileName);
+
+  const copyBtn = $("[data-copy]", overlay);
+  copyBtn?.addEventListener("click", async () => {
+    const ok = await copyText(script.code);
+    if (!ok) return;
+    state.copyCounts[id] = (state.copyCounts[id] || 0) + 1;
+    saveStore("vault-copies", state.copyCounts);
+    copyBtn.classList.add("copied");
+    $("span", copyBtn).textContent = "Copied!";
+    const countEl = $("[data-copy-count]", overlay);
+    if (countEl) countEl.textContent = `copied ${state.copyCounts[id]}×`;
+    setTimeout(() => {
+      copyBtn.classList.remove("copied");
+      $("span", copyBtn).textContent = "Copy";
+    }, 1600);
+  });
+}
+
+function openAbout() {
+  const body = `<div class="modal-scroll about-body">
+    <p><strong>Script Vault</strong> is a tiny static site for useful, weird, and slightly haunted scripts. Everything lives in the repo's <code>scripts/</code> folder — no database, no backend.</p>
+    <p>To add one, drop a file into <code>scripts/&lt;language&gt;/</code> with a header like:</p>
+    <pre># @title: My script
+# @description: What it does, in one line.
+# @tags: fun, bash
+# @run: ./my-script.sh
+# @date: 2026-12-27</pre>
+    <p>Then run <code>node build.mjs</code> (or just push — GitHub Actions bakes and deploys it) and it shows up here.</p>
+    <p class="modal-foot" style="margin-top: 4px"><span>Layout: media.ccc.de</span><span>Chrome: 1984 Macintosh</span></p>
+  </div>`;
+  openOverlay(body, "About Script Vault");
+}
+
+/* ---------- helpers & events ---------- */
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch {
+      ok = false;
+    }
+    ta.remove();
+    return ok;
+  }
+}
+
+function setQuery(value, source) {
+  state.query = value;
+  for (const input of [$("#mainSearch"), $("#topSearch")]) {
+    if (input && input !== source) input.value = value;
+  }
+  renderContent();
+  updatePills();
+}
+
+function setView(view) {
+  state.view = view;
+  renderContent();
+  updatePills();
+}
+
+function wireEvents() {
+  $("#pills").addEventListener("click", (e) => {
+    const pill = e.target.closest(".pill");
+    if (!pill) return;
+    setView(pill.dataset.view);
+  });
+
+  for (const form of [$("#mainSearchForm"), $("#topSearchForm")]) {
+    form.addEventListener("submit", (e) => e.preventDefault());
+  }
+
+  $("#mainSearch").addEventListener("input", (e) => setQuery(e.target.value, e.target));
+  $("#topSearch").addEventListener("input", (e) => setQuery(e.target.value, e.target));
+
+  const openFromEvent = (e) => {
+    const target = e.target.closest("[data-open]");
+    if (!target) return;
+    openScript(target.dataset.open);
+  };
+
+  $("#featured").addEventListener("click", openFromEvent);
+
+  $("#content").addEventListener("click", (e) => {
+    const more = e.target.closest("[data-more]");
+    if (more) {
+      if (more.dataset.more === "clear") {
+        setQuery("", null);
+      } else {
+        setView("all");
+      }
+      return;
+    }
+    openFromEvent(e);
+  });
+
+  $("#content").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    const card = e.target.closest(".card[data-open]");
+    if (!card) return;
+    e.preventDefault();
+    openScript(card.dataset.open);
+  });
+
+  overlay.addEventListener("click", (e) => {
+    if (e.target === overlay || e.target.closest("[data-close]")) closeOverlay();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !overlay.hidden) closeOverlay();
+  });
+
+  $("#aboutBtn").addEventListener("click", openAbout);
+
+  $("#randomBtn").addEventListener("click", () => {
+    if (!state.scripts.length) return;
+    const pick = state.scripts[Math.floor(Math.random() * state.scripts.length)];
+    openScript(pick.id);
+  });
+
+  $(".brand").addEventListener("click", (e) => {
+    e.preventDefault();
+    setQuery("", null);
+    setView("recent");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+
+function initClock() {
+  const el = $("#menuClock");
+  if (!el) return;
+  const now = new Date();
+  el.textContent = now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+}
+
+async function init() {
+  wireEvents();
+  initClock();
+  try {
+    const res = await fetch("scripts.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (!Array.isArray(data)) throw new Error("bad scripts.json");
+    state.scripts = data;
+    renderAll();
+  } catch (err) {
+    $("#stats").textContent = "Couldn't load scripts.json.";
+    $("#featured").innerHTML = "";
+    $("#content").innerHTML = `<div class="empty"><strong>The vault couldn't load its index.</strong>Run <code>node build.mjs</code> and serve the folder (e.g. <code>node build.mjs --serve</code>), then reload.</div>`;
+  }
+}
+
+init();
