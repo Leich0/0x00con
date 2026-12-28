@@ -26,6 +26,19 @@
     "code": "#!/usr/bin/node\n\nexport function debounce(fn, wait = 250) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), wait);\n  };\n}\n"
   },
   {
+    "id": "bash-disk-usage-sh",
+    "file": "scripts/bash/disk-usage.sh",
+    "folder": "bash",
+    "fileName": "disk-usage.sh",
+    "title": "Disk Usage",
+    "description": "No description yet. Add an @description header to this script.",
+    "tags": [],
+    "run": "",
+    "date": "2026-12-28",
+    "language": "Bash",
+    "code": "#!/usr/bin/env bash\n\n\ntarget=\"${1:-.}\"\ndu -h --max-depth=1 \"$target\" 2>/dev/null | sort -hr | head -n 10\n"
+  },
+  {
     "id": "c-hav-fun-c",
     "file": "scripts/c/hav_fun.c",
     "folder": "c",
@@ -37,23 +50,6 @@
     "date": "2026-12-28",
     "language": "C",
     "code": "#include <stdio.h>\n\nint main ()\n\n{\n    printf(\"hello \\n\");\n}\n\n"
-  },
-  {
-    "id": "bash-disk-usage-sh",
-    "file": "scripts/bash/disk-usage.sh",
-    "folder": "bash",
-    "fileName": "disk-usage.sh",
-    "title": "Disk Usage Detective",
-    "description": "Lists the 10 biggest folders under a path so you can find what's eating your disk.",
-    "tags": [
-      "linux",
-      "disk",
-      "useful"
-    ],
-    "run": "./disk-usage.sh [path]",
-    "date": "2026-12-27",
-    "language": "Bash",
-    "code": "#!/usr/bin/env bash\n\n# @title: Disk Usage Detective\n# @description: Lists the 10 biggest folders under a path so you can find what's eating your disk.\n# @tags: linux, disk, useful\n# @run: ./disk-usage.sh [path]\n\n\ntarget=\"${1:-.}\"\ndu -h --max-depth=1 \"$target\" 2>/dev/null | sort -hr | head -n 10\n"
   },
   {
     "id": "bash-scream-sh",

@@ -901,38 +901,6 @@ main {
   line-height: 1.8;
 }
 
-.footer-crew {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 14px;
-  margin-bottom: 6px;
-}
-
-.footer-crew .critter {
-  width: 24px;
-  height: 24px;
-  opacity: 0.9;
-  animation-duration: 1.5s;
-}
-
-.footer-crew .critter:nth-child(2n) {
-  animation-delay: 0.3s;
-}
-
-.footer-crew .critter:nth-child(3n) {
-  animation-delay: 0.6s;
-}
-
-.footer-signal {
-  margin-bottom: 10px;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.12em;
-  color: #5ee04f;
-  opacity: 0.75;
-}
-
 .site-footer code {
   padding: 1px 5px;
   background: #1c1c20;
