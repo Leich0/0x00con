@@ -354,6 +354,7 @@ function openAbout() {
       <a href="https://github.com/Leich0/little_aca_of_Wonders/issues/new?template=feedback.yml" target="_blank" rel="noopener">Send site feedback →</a>
     </p>
     <p class="about-join">and yeah u can join us add some ridiculous scripts that you have made the first time u started to code&nbsp;<span class="about-join-emoji" aria-hidden="true">✨</span></p>
+    <p>the only rule is JUST DON'T USE AI :)</p>
   </div>`;
   openOverlay(body, "About Script Vault");
 }
