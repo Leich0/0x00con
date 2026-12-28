@@ -1,5 +1,5 @@
 /* ============================================================
-   Script Vault — dark retro vault theme
+   Script Vault dark retro vault theme
    ============================================================ */
 
 :root {
@@ -60,6 +60,32 @@ a {
 
 /* ---------- retro pixel loader ---------- */
 
+.pixel-sprites {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.critter {
+  display: block;
+  width: 26px;
+  height: 26px;
+  shape-rendering: crispEdges;
+  animation: critter-hop 0.9s steps(1) infinite;
+}
+
+@keyframes critter-hop {
+  0%,
+  49.9% {
+    transform: translateY(0);
+  }
+  50%,
+  100% {
+    transform: translateY(-5px);
+  }
+}
+
 .loader {
   position: fixed;
   inset: 0;
@@ -67,8 +93,27 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #1e1e1e;
+  background: #080808;
   transition: opacity 0.35s ease, visibility 0.35s ease;
+}
+
+.loader::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 4px);
+  pointer-events: none;
+}
+
+.loader::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(circle at 50% 45%, transparent 30%, rgba(0, 0, 0, 0.75) 100%);
+  animation: crt-flicker 4s steps(1) infinite;
+  pointer-events: none;
 }
 
 .loader--hide {
@@ -78,10 +123,12 @@ a {
 }
 
 .loader-inner {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 22px;
+  gap: 16px;
 }
 
 .loader-spinner {
@@ -95,7 +142,88 @@ a {
   height: auto;
   fill: #5ee04f;
   shape-rendering: crispEdges;
-  filter: drop-shadow(0 0 10px rgba(94, 224, 79, 0.25));
+  filter: drop-shadow(0 0 10px rgba(94, 224, 79, 0.25)) drop-shadow(2px 0 rgba(255, 40, 80, 0.45))
+    drop-shadow(-2px 0 rgba(0, 255, 200, 0.3));
+  animation: word-glitch 3.2s steps(1) infinite;
+}
+
+.loader-greeting {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  letter-spacing: 0.16em;
+  color: #9adf91;
+}
+
+.loader-cursor {
+  animation: cursor-blink 1s steps(1) infinite;
+}
+
+.loader-crew {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  height: 38px;
+  margin-top: 2px;
+}
+
+.loader-crew .critter:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.loader-crew .critter:nth-child(3) {
+  width: 30px;
+  height: 30px;
+  animation-delay: 0.4s;
+}
+
+.loader-crew .critter:nth-child(4) {
+  animation-delay: 0.6s;
+}
+
+.loader-crew .critter:nth-child(5) {
+  width: 30px;
+  height: 30px;
+  animation-delay: 0.8s;
+}
+
+@keyframes crt-flicker {
+  0%,
+  91%,
+  94%,
+  100% {
+    opacity: 1;
+  }
+  92%,
+  96% {
+    opacity: 0.72;
+  }
+}
+
+@keyframes word-glitch {
+  0%,
+  87%,
+  93%,
+  100% {
+    transform: translate(0);
+  }
+  88% {
+    transform: translate(-4px, 1px) skewX(-8deg);
+  }
+  89% {
+    transform: translate(3px, -1px) skewX(5deg);
+  }
+  90% {
+    transform: translate(-2px, 0);
+  }
+  91% {
+    transform: translate(2px, 1px);
+  }
+}
+
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
 }
 
 @keyframes loader-spin {
@@ -771,6 +899,38 @@ main {
   color: #8f8f97;
   font-size: 12.5px;
   line-height: 1.8;
+}
+
+.footer-crew {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 6px;
+}
+
+.footer-crew .critter {
+  width: 24px;
+  height: 24px;
+  opacity: 0.9;
+  animation-duration: 1.5s;
+}
+
+.footer-crew .critter:nth-child(2n) {
+  animation-delay: 0.3s;
+}
+
+.footer-crew .critter:nth-child(3n) {
+  animation-delay: 0.6s;
+}
+
+.footer-signal {
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #5ee04f;
+  opacity: 0.75;
 }
 
 .site-footer code {

@@ -1,4 +1,4 @@
-// Script Vault — tiny vanilla JS app: loads scripts.json, renders filters + Mac-style modals.
+// Script Vault tiny vanilla JS app: loads scripts.json, renders filters + Mac-style modals.
 
 const state = {
   scripts: [],
@@ -128,12 +128,12 @@ function sortByDate(list) {
 
 function renderStats() {
   const lines = state.scripts.reduce((sum, s) => sum + s.code.split("\n").length, 0);
-  $("#stats").textContent = `${state.scripts.length} scripts in ${languages().length} languages — ${lines} lines of code, baked into one flat scripts.json.`;
+  $("#stats").textContent = `${state.scripts.length} scripts in ${languages().length} languages ${lines} lines of code, baked into one flat scripts.json.`;
 }
 
 function renderHero() {
   const sorted = sortByDate(state.scripts);
-  $("#heroTitle").textContent = `Script Vault — ${state.scripts.length} scripts, mostly harmless`;
+  $("#heroTitle").textContent = `Script Vault ${state.scripts.length} scripts, mostly harmless`;
 
   const featured = sorted.slice(0, 5);
   $("#featured").innerHTML = featured
@@ -340,14 +340,14 @@ function openScript(id) {
 
 function openAbout() {
   const body = `<div class="modal-scroll about-body">
-    <p><strong>Script Vault</strong> is a tiny static site for useful, weird, and slightly haunted scripts. Everything lives in the repo's <code>scripts/</code> folder — no database, no backend.</p>
+    <p><strong>Script Vault</strong> is a tiny static site for useful, weird, and slightly haunted scripts. Everything lives in the repo's <code>scripts/</code> folder no database, no backend.</p>
     <p>To add one, drop a file into <code>scripts/&lt;language&gt;/</code> with a header like:</p>
     <pre># @title: My script
 # @description: What it does, in one line.
 # @tags: fun, bash
 # @run: ./my-script.sh
 # @date: 2026-12-27</pre>
-    <p>Then run <code>node build.mjs</code> (or just push — GitHub Actions bakes and deploys it) and it shows up here.</p>
+    <p>Then run <code>node build.mjs</code> (or just push GitHub Actions bakes and deploys it) and it shows up here.</p>
     <p class="about-links">
       <a href="https://github.com/Leich0/little_aca_of_Wonders/issues/new?template=submit-script.yml" target="_blank" rel="noopener">Submit a script →</a>
       <span aria-hidden="true">·</span>

@@ -1,4 +1,4 @@
-# Eiffel65 — Script Vault
+# Eiffel65 Script Vault
 
 A tiny static site for useful, weird, and slightly haunted scripts.
 
@@ -45,4 +45,4 @@ The workflow runs `node build.mjs` and publishes the folder.
 
 - "Popular" is ranked by how many times you opened/copied scripts (stored locally in your browser).
 - `scripts.json` is a plain static file, so it also works as a tiny raw feed.
-- No build dependencies — Node 18+ only.
+- No build dependencies Node 18+ only.
