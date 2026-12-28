@@ -486,7 +486,22 @@ async function init() {
     $("#stats").textContent = "Couldn't load scripts.json.";
     $("#featured").innerHTML = "";
     $("#content").innerHTML = `<div class="empty"><strong>The vault couldn't load its index.</strong>Run <code>node build.mjs</code> and serve the folder (e.g. <code>node build.mjs --serve</code>), then reload.</div>`;
+  } finally {
+    hideLoader();
   }
+}
+
+let loaderShownAt = performance.now();
+
+function hideLoader() {
+  const loader = $("#loader");
+  if (!loader) return;
+  const wait = Math.max(0, 700 - (performance.now() - loaderShownAt));
+  setTimeout(() => {
+    loader.classList.add("loader--hide");
+    loader.setAttribute("aria-hidden", "true");
+    loader.addEventListener("transitionend", () => loader.remove(), { once: true });
+  }, wait);
 }
 
 init();
