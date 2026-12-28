@@ -1,13 +1,12 @@
-# Script Vault
+# Eiffel65 — Script Vault
 
-A tiny static site for useful, weird, and slightly haunted scripts. Layout borrowed from
-[media.ccc.de](https://media.ccc.de), window chrome borrowed from a 1984 Macintosh.
+A tiny static site for useful, weird, and slightly haunted scripts.
 
-- `scripts/` — the actual scripts, grouped by language (`bash/`, `python/`, `js/`, ...)
-- `scripts.json` — generated index of every script (title, description, tags, code, ...)
-- `index.html`, `style.css`, `app.js` — the site (plain HTML/CSS/JS, no framework)
-- `build.mjs` — scans `scripts/` and bakes `scripts.json`
-- `.github/workflows/pages.yml` — builds and deploys to GitHub Pages on push
+- `scripts/` the actual scripts, grouped by language (`bash/`, `python/`, `js/`, ...)
+- `scripts.json` generated index of every script (title, description, tags, code, ...)
+- `index.html`, `style.css`, `app.js` the site (plain HTML/CSS/JS, no framework)
+- `build.mjs` scans `scripts/` and bakes `scripts.json`
+- `.github/workflows/pages.yml` builds and deploys to GitHub Pages on push
 
 ## Adding a script
 
@@ -28,7 +27,7 @@ Only `@title` and `@description` are required; the rest are optional.
 2. Run `node build.mjs`.
 3. Preview with `node build.mjs --serve` and open <http://localhost:4173>.
 
-That's it — search, filters, previews, the modal and the copy button pick it up automatically.
+That's it search, filters, previews, the modal and the copy button pick it up automatically.
 
 ## Deploying
 

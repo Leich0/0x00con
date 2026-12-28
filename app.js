@@ -348,6 +348,11 @@ function openAbout() {
 # @run: ./my-script.sh
 # @date: 2026-12-27</pre>
     <p>Then run <code>node build.mjs</code> (or just push — GitHub Actions bakes and deploys it) and it shows up here.</p>
+    <p class="about-links">
+      <a href="https://github.com/Leich0/little_aca_of_Wonders/issues/new?template=submit-script.yml" target="_blank" rel="noopener">Submit a script →</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/Leich0/little_aca_of_Wonders/issues/new?template=feedback.yml" target="_blank" rel="noopener">Send site feedback →</a>
+    </p>
     <p class="about-join">and yeah u can join us add some ridiculous scripts that you have made the first time u started to code&nbsp;<span class="about-join-emoji" aria-hidden="true">✨</span></p>
   </div>`;
   openOverlay(body, "About Script Vault");

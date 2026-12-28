@@ -1,5 +1,5 @@
 /* ============================================================
-   Script Vault — media.ccc.de layout x classic Macintosh chrome
+   Script Vault — dark retro vault theme
    ============================================================ */
 
 :root {
@@ -668,6 +668,47 @@ main {
   font-size: 12.5px;
 }
 
+/* ---------- contribute & feedback ---------- */
+
+.contribute {
+  margin-top: 48px;
+}
+
+.contribute-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.callout {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 18px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+}
+
+.callout h3 {
+  margin: 0;
+  font-size: 17px;
+  color: #f0f0f0;
+}
+
+.callout p {
+  flex: 1;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-dim);
+}
+
+.callout .mac-btn {
+  margin-top: 4px;
+  text-decoration: none;
+}
+
 /* ---------- footer ---------- */
 
 .site-footer {
@@ -955,6 +996,20 @@ main {
   overflow-x: auto;
 }
 
+.about-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 4px;
+  font-family: var(--font-ui);
+  font-size: 13.5px;
+}
+
+.about-links a {
+  color: #1b3fb0;
+  font-weight: 700;
+}
+
 .about-join {
   margin: 18px 0 0;
   padding-top: 16px;
@@ -986,6 +1041,12 @@ main {
 
   .menu-item:not(.menu-strong) {
     display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .contribute-grid {
+    grid-template-columns: 1fr;
   }
 }
 

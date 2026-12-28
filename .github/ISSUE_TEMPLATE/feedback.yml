@@ -1,0 +1,43 @@
+name: Website feedback
+description: Tell us what you think about the Script Vault website.
+title: "[feedback] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping make the vault better! Tell us what works, what doesn't, or what you'd like to see.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of feedback is it?
+      options:
+        - Something is broken
+        - Idea / suggestion
+        - Design / visual thing
+        - Just saying hi
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: where
+    attributes:
+      label: Where on the site? (optional)
+      placeholder: e.g. the hero, search, a script modal, mobile layout
+  - type: textarea
+    id: message
+    attributes:
+      label: Your feedback
+      placeholder: Tell us what you liked, what's confusing, or what broke...
+    validations:
+      required: true
+  - type: input
+    id: contact
+    attributes:
+      label: Contact (optional)
+      description: GitHub handle or email if you'd like a reply.
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Visibility
+      options:
+        - label: It's okay to reply publicly in this issue.
