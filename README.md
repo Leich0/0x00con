@@ -1,4 +1,4 @@
-# Eiffel65 Script Vault
+# Script Vault
 
 A tiny static site for useful, weird, and slightly haunted scripts.
 
