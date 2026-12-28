@@ -21,7 +21,7 @@ A tiny static site for useful, weird, and slightly haunted scripts.
 # @date: 2026-12-20
 ```
 
-Use `#` for Bash/Python, `//` for JS/CSS, `--` for Lua/SQL — the parser accepts all three.
+Use `#` for Bash/Python, `//` for JS/CSS, `--` for Lua/SQL the parser accepts all three.
 Only `@title` and `@description` are required; the rest are optional.
 
 2. Run `node build.mjs`.
@@ -31,7 +31,7 @@ That's it search, filters, previews, the modal and the copy button pick it up au
 
 ## Deploying
 
-Push to `main` (or `master`) and enable **Settings → Pages → Source: GitHub Actions**.
+Push to `main` (or `master`) and enable **Settings ==> Pages ==> Source: GitHub Actions**.
 The workflow runs `node build.mjs` and publishes the folder.
 
 ## Commands
