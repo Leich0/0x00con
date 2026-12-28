@@ -1,9 +1,4 @@
 #!/usr/bin/env node
-// @title: Blue Da Ba Dee
-// @description: Paints your terminal blue-ish and prints a certain 1999 earworm. You have been warned.
-// @tags: fun, music, eiffel65
-// @run: node blue-da-ba-dee.js
-// @date: 2026-12-01
 
 const colors = ["\x1b[44m", "\x1b[104m", "\x1b[46m", "\x1b[94m"];
 const reset = "\x1b[0m";
