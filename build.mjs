@@ -80,10 +80,11 @@ const files = await walk(SCRIPTS_DIR);
 const scripts = [];
 
 for (const file of files) {
+  const ext = extname(file).toLowerCase();
+  if (!LANGS[ext]) continue; // skip compiled binaries and other non-script files
   const code = await readFile(file, "utf8");
   const rel = relative(ROOT, file).split(sep).join("/");
   const fileName = rel.split("/").pop();
-  const ext = extname(file).toLowerCase();
   const folder = rel.split("/")[1] ?? "";
   const meta = parseMeta(code);
   const info = await stat(file);
