@@ -3,7 +3,7 @@
 # @description: Prints a random, extremely plausible excuse for why the code doesn't work.
 # @tags: fun, python, generator
 # @run: python3 excuse-generator.py
-# @date: 2026-12-14
+# @date: 12/14/2026
 
 import random
 

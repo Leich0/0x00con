@@ -5,7 +5,7 @@
 //   # @description: What it does, in one line.
 //   # @tags: fun, bash
 //   # @run: ./my-script.sh
-//   # @date: 2026-12-27
+//   # @date: MM/DD/YYYY
 // Then run `node build.mjs`.
 
 import { readFile, writeFile, readdir, stat } from "node:fs/promises";
@@ -72,8 +72,19 @@ function titleFromName(name) {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function isoDate(date) {
-  return date.toISOString().slice(0, 10);
+function headerDate(date) {
+  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(date.getUTCDate()).padStart(2, "0");
+  return `${month}/${day}/${date.getUTCFullYear()}`;
+}
+
+function dateKey(value) {
+  const str = String(value ?? "").trim();
+  let match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(str);
+  if (match) return `${match[3]}${match[1].padStart(2, "0")}${match[2].padStart(2, "0")}`;
+  match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+  if (match) return `${match[1]}${match[2]}${match[3]}`;
+  return str;
 }
 
 const files = await walk(SCRIPTS_DIR);
@@ -98,13 +109,13 @@ for (const file of files) {
     description: meta.description || "No description yet. Add an @description header to this script.",
     tags: (meta.tags || "").split(",").map((t) => t.trim()).filter(Boolean),
     run: meta.run || "",
-    date: meta.date || isoDate(info.mtime),
+    date: meta.date || headerDate(info.mtime),
     language: LANGS[ext] || (ext ? ext.slice(1).toUpperCase() : folder || "Other"),
     code,
   });
 }
 
-scripts.sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+scripts.sort((a, b) => dateKey(b.date).localeCompare(dateKey(a.date)) || a.title.localeCompare(b.title));
 
 await writeFile(OUTPUT, JSON.stringify(scripts, null, 2) + "\n");
 const langs = new Set(scripts.map((s) => s.language));

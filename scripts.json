@@ -1,5 +1,20 @@
 [
   {
+    "id": "c-hav-fun-c",
+    "file": "scripts/c/hav_fun.c",
+    "folder": "c",
+    "fileName": "hav_fun.c",
+    "title": "have fun",
+    "description": "it prints sth",
+    "tags": [
+      "fun"
+    ],
+    "run": "./hav_fun (compiled to binary bcs it's a c code)",
+    "date": "12/30/2026",
+    "language": "C",
+    "code": "#include <stdio.h>\n\n\n\n// @title: have fun\n// @description: it prints sth \n// @tags: fun\n// @run: ./hav_fun (compiled to binary bcs it's a c code)\n// @date: 12/30/2026\n\n\nint main ()\n\n{\n    printf(\"hello \\n\");\n}\n\n"
+  },
+  {
     "id": "js-blue-js",
     "file": "scripts/js/blue.js",
     "folder": "js",
@@ -8,7 +23,7 @@
     "description": "No description yet. Add an @description header to this script.",
     "tags": [],
     "run": "",
-    "date": "2026-12-28",
+    "date": "12/28/2026",
     "language": "JavaScript",
     "code": "#!/usr/bin/env node\n\nconst colors = [\"\\x1b[44m\", \"\\x1b[104m\", \"\\x1b[46m\", \"\\x1b[94m\"];\nconst reset = \"\\x1b[0m\";\nconst line = \"  da ba dee da ba di  \";\n\nfor (let i = 0; i < 8; i++) {\n  const c = colors[i % colors.length];\n  console.log(`${c}${line.repeat(3)}${reset}`);\n}\nconsole.log(\"\\nI'm blue. The script is done. :)\");\n"
   },
@@ -21,7 +36,7 @@
     "description": "No description yet. Add an @description header to this script.",
     "tags": [],
     "run": "",
-    "date": "2026-12-28",
+    "date": "12/28/2026",
     "language": "JavaScript",
     "code": "#!/usr/bin/node\n\nexport function debounce(fn, wait = 250) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), wait);\n  };\n}\n"
   },
@@ -30,45 +45,38 @@
     "file": "scripts/bash/disk-usage.sh",
     "folder": "bash",
     "fileName": "disk-usage.sh",
-    "title": "Disk Usage",
-    "description": "No description yet. Add an @description header to this script.",
-    "tags": [],
-    "run": "",
-    "date": "2026-12-28",
+    "title": "My script",
+    "description": "What it does, in one line.",
+    "tags": [
+      "fun",
+      "bash"
+    ],
+    "run": "./my-script.sh",
+    "date": "12/27/2026",
     "language": "Bash",
-    "code": "#!/usr/bin/env bash\n\n\ntarget=\"${1:-.}\"\ndu -h --max-depth=1 \"$target\" 2>/dev/null | sort -hr | head -n 10\n"
-  },
-  {
-    "id": "c-hav-fun-c",
-    "file": "scripts/c/hav_fun.c",
-    "folder": "c",
-    "fileName": "hav_fun.c",
-    "title": "Hav Fun",
-    "description": "No description yet. Add an @description header to this script.",
-    "tags": [],
-    "run": "",
-    "date": "2026-12-28",
-    "language": "C",
-    "code": "#include <stdio.h>\n\nint main ()\n\n{\n    printf(\"hello \\n\");\n}\n\n"
+    "code": "#!/usr/bin/env bash\n\n# @title: My script\n# @description: What it does, in one line.\n# @tags: fun, bash\n# @run: ./my-script.sh\n# @date: 12/27/2026\n\ntarget=\"${1:-.}\"\ndu -h --max-depth=1 \"$target\" 2>/dev/null | sort -hr | head -n 10\n"
   },
   {
     "id": "bash-scream-sh",
     "file": "scripts/bash/scream.sh",
     "folder": "bash",
     "fileName": "scream.sh",
-    "title": "Scream",
-    "description": "No description yet. Add an @description header to this script.",
-    "tags": [],
-    "run": "",
-    "date": "2026-12-28",
+    "title": "screamming",
+    "description": "it uppercases what u give it.",
+    "tags": [
+      "fun",
+      "bash"
+    ],
+    "run": "./scream.sh",
+    "date": "12/27/2026",
     "language": "Bash",
-    "code": "#!/usr/bin/env bash\n\n\n\"$@\" 2>&1 | tr '[:lower:]' '[:upper:]'\n"
+    "code": "#!/usr/bin/env bash\n\n# @title: screamming\n# @description: it uppercases what u give it.\n# @tags: fun, bash\n# @run: ./scream.sh\n# @date: 12/27/2026\n\n\"$@\" 2>&1 | tr '[:lower:]' '[:upper:]'\n"
   },
   {
-    "id": "python-excuse-generator-py",
-    "file": "scripts/python/excuse-generator.py",
+    "id": "python-excuse-gen-py",
+    "file": "scripts/python/excuse_gen.py",
     "folder": "python",
-    "fileName": "excuse-generator.py",
+    "fileName": "excuse_gen.py",
     "title": "Excuse Generator",
     "description": "Prints a random, extremely plausible excuse for why the code doesn't work.",
     "tags": [
@@ -77,9 +85,9 @@
       "generator"
     ],
     "run": "python3 excuse-generator.py",
-    "date": "2026-12-14",
+    "date": "12/14/2026",
     "language": "Python",
-    "code": "#!/usr/bin/env python3\n# @title: Excuse Generator\n# @description: Prints a random, extremely plausible excuse for why the code doesn't work.\n# @tags: fun, python, generator\n# @run: python3 excuse-generator.py\n# @date: 2026-12-14\n\nimport random\n\nSUBJECTS = [\"the cache\", \"the DNS\", \"a stale build\", \"the staging server\", \"cosmic rays\"]\nVERBS = [\"didn't refresh\", \"is lying\", \"is haunted\", \"timed out\", \"ate the config\"]\nENDINGS = [\"again.\", \"on purpose.\", \"only on Tuesdays.\", \"when nobody is watching.\", \"between 3 and 4 pm.\"]\n\nprint(f\"It's not a bug: {random.choice(SUBJECTS)} {random.choice(VERBS)} {random.choice(ENDINGS)}\")\n"
+    "code": "#!/usr/bin/env python3\n# @title: Excuse Generator\n# @description: Prints a random, extremely plausible excuse for why the code doesn't work.\n# @tags: fun, python, generator\n# @run: python3 excuse-generator.py\n# @date: 12/14/2026\n\nimport random\n\nSUBJECTS = [\"the cache\", \"the DNS\", \"a stale build\", \"the staging server\", \"cosmic rays\"]\nVERBS = [\"didn't refresh\", \"is lying\", \"is haunted\", \"timed out\", \"ate the config\"]\nENDINGS = [\"again.\", \"on purpose.\", \"only on Tuesdays.\", \"when nobody is watching.\", \"between 3 and 4 pm.\"]\n\nprint(f\"It's not a bug: {random.choice(SUBJECTS)} {random.choice(VERBS)} {random.choice(ENDINGS)}\")\n"
   },
   {
     "id": "python-rename-files-py",
@@ -94,8 +102,8 @@
       "regex"
     ],
     "run": "python3 rename-files.py \"old\" \"new\" [--apply]",
-    "date": "2026-10-18",
+    "date": "10/18/2026",
     "language": "Python",
-    "code": "#!/usr/bin/env python3\n# @title: Batch Renamer\n# @description: Renames files in the current folder with a find/replace pair, showing a dry-run preview first.\n# @tags: files, useful, regex\n# @run: python3 rename-files.py \"old\" \"new\" [--apply]\n# @date: 2026-10-18\n\nimport re\nimport sys\nfrom pathlib import Path\n\nif len(sys.argv) < 3:\n    sys.exit(\"usage: rename-files.py FIND REPLACE [--apply]\")\n\nfind, replace = sys.argv[1], sys.argv[2]\napply = \"--apply\" in sys.argv[3:]\nfor path in sorted(Path(\".\").iterdir()):\n    if path.is_file():\n        new_name = re.sub(find, replace, path.name)\n        if new_name != path.name:\n            print(f\"{path.name} -> {new_name}\")\n            if apply:\n                path.rename(path.with_name(new_name))\n"
+    "code": "#!/usr/bin/env python3\n# @title: Batch Renamer\n# @description: Renames files in the current folder with a find/replace pair, showing a dry-run preview first.\n# @tags: files, useful, regex\n# @run: python3 rename-files.py \"old\" \"new\" [--apply]\n# @date: 10/18/2026\n\nimport re\nimport sys\nfrom pathlib import Path\n\nif len(sys.argv) < 3:\n    sys.exit(\"usage: rename-files.py FIND REPLACE [--apply]\")\n\nfind, replace = sys.argv[1], sys.argv[2]\napply = \"--apply\" in sys.argv[3:]\nfor path in sorted(Path(\".\").iterdir()):\n    if path.is_file():\n        new_name = re.sub(find, replace, path.name)\n        if new_name != path.name:\n            print(f\"{path.name} -> {new_name}\")\n            if apply:\n                path.rename(path.with_name(new_name))\n"
   }
 ]

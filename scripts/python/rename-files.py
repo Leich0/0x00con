@@ -3,7 +3,7 @@
 # @description: Renames files in the current folder with a find/replace pair, showing a dry-run preview first.
 # @tags: files, useful, regex
 # @run: python3 rename-files.py "old" "new" [--apply]
-# @date: 2026-10-18
+# @date: 10/18/2026
 
 import re
 import sys

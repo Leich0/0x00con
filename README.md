@@ -20,7 +20,7 @@ Prefer to do it by hand? Drop a file in `scripts/<language>/` with a header comm
 # @description: Runs any command and yells its output in ALL CAPS.
 # @tags: fun, prank, terminal
 # @run: ./scream.sh echo "hello world"
-# @date: 2026-12-20
+# @date: MM/DD/YYYY
 ```
 
 Use `#` for Bash/Python, `//` for JS/CSS, `--` for Lua/SQL the parser accepts all three.

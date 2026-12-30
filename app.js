@@ -123,8 +123,17 @@ function matches(script, query) {
   return query.split(/\s+/).every((word) => haystack.includes(word));
 }
 
+function dateKey(value) {
+  const str = String(value ?? "").trim();
+  let match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(str);
+  if (match) return `${match[3]}${match[1].padStart(2, "0")}${match[2].padStart(2, "0")}`;
+  match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(str);
+  if (match) return `${match[1]}${match[2]}${match[3]}`;
+  return str;
+}
+
 function sortByDate(list) {
-  return [...list].sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title));
+  return [...list].sort((a, b) => dateKey(b.date).localeCompare(dateKey(a.date)) || a.title.localeCompare(b.title));
 }
 
 /* ---------- rendering ---------- */
@@ -223,7 +232,7 @@ function renderContent() {
       moreAction = "all";
       moreLabel = "All scripts →";
       list = [...filtered].sort(
-        (a, b) => popularity(b) - popularity(a) || b.date.localeCompare(a.date) || a.title.localeCompare(b.title),
+        (a, b) => popularity(b) - popularity(a) || dateKey(b.date).localeCompare(dateKey(a.date)) || a.title.localeCompare(b.title),
       );
     } else if (state.view === "all") {
       heading = "All scripts";
@@ -352,7 +361,7 @@ function openAbout() {
 # @description: What it does, in one line.
 # @tags: fun, bash
 # @run: ./my-script.sh
-# @date: 2026-12-27</pre>
+# @date: MM/DD/YYYY</pre>
     <p>Then run <code>node build.mjs</code> (or just push GitHub Actions bakes and deploys it) and it shows up here.</p>
     <p class="about-links">
       <button type="button" class="link-btn" data-open-submit>Submit a script →</button>
@@ -405,7 +414,8 @@ function slugFileName(rawName, title, spec) {
 
 function buildScriptFile({ title, description, language, tags, run, code, rawName = "" }) {
   const spec = SUBMIT_LANGS[language] || SUBMIT_LANGS.bash;
-  const date = new Date().toISOString().slice(0, 10);
+  const now = new Date();
+  const date = `${String(now.getMonth() + 1).padStart(2, "0")}/${String(now.getDate()).padStart(2, "0")}/${now.getFullYear()}`;
   const cleanTags = String(tags ?? "")
     .split(",")
     .map((tag) => oneLine(tag).replace(/^#+/, ""))
