@@ -10,7 +10,9 @@ A tiny static site for useful, weird, and slightly haunted scripts.
 
 ## Adding a script
 
-1. Drop a file in `scripts/<language>/` with a header comment at the top:
+Fastest way: use the **Submit a script** form on the site. It fills in the metadata header for you and opens GitHub with the file ready to propose as a pull request (no cloning needed).
+
+Prefer to do it by hand? Drop a file in `scripts/<language>/` with a header comment at the top:
 
 ```bash
 #!/usr/bin/env bash

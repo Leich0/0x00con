@@ -355,7 +355,7 @@ function openAbout() {
 # @date: 2026-12-27</pre>
     <p>Then run <code>node build.mjs</code> (or just push GitHub Actions bakes and deploys it) and it shows up here.</p>
     <p class="about-links">
-      <a href="https://github.com/Leich0/little_aca_of_Wonders/issues/new?template=submit-script.yml" target="_blank" rel="noopener">Submit a script →</a>
+      <button type="button" class="link-btn" data-open-submit>Submit a script →</button>
       <span aria-hidden="true">·</span>
       <a href="https://github.com/Leich0/little_aca_of_Wonders/issues/new?template=feedback.yml" target="_blank" rel="noopener">Send site feedback →</a>
     </p>
@@ -363,6 +363,168 @@ function openAbout() {
     <p>the only rule is JUST DON'T USE AI :)</p>
   </div>`;
   openOverlay(body, "About Script Vault");
+}
+
+/* ---------- submit a script ---------- */
+
+let rawName = "";
+const REPO_NEW_FILE_BASE = "https://github.com/Leich0/little_aca_of_Wonders/new/main";
+const MAX_PREFILL_URL = 7000;
+
+const SUBMIT_LANGS = {
+  bash: { label: "Bash", folder: "bash", ext: ".sh", comment: "#" },
+  zsh: { label: "Zsh", folder: "zsh", ext: ".zsh", comment: "#" },
+  python: { label: "Python", folder: "python", ext: ".py", comment: "#" },
+  javascript: { label: "JavaScript", folder: "js", ext: ".js", comment: "//" },
+  typescript: { label: "TypeScript", folder: "ts", ext: ".ts", comment: "//" },
+  ruby: { label: "Ruby", folder: "ruby", ext: ".rb", comment: "#" },
+  lua: { label: "Lua", folder: "lua", ext: ".lua", comment: "--" },
+  c: { label: "C", folder: "c", ext: ".c", comment: "//" },
+  cpp: { label: "C++", folder: "cpp", ext: ".cpp", comment: "//" },
+  go: { label: "Go", folder: "go", ext: ".go", comment: "//" },
+  rust: { label: "Rust", folder: "rust", ext: ".rs", comment: "//" },
+  perl: { label: "Perl", folder: "perl", ext: ".pl", comment: "#" },
+  php: { label: "PHP", folder: "php", ext: ".php", comment: "//" },
+};
+
+function oneLine(value) {
+  return String(value ?? "").replace(/\s+/g, " ").trim();
+}
+
+function slugFileName(rawName, title, spec) {
+  let base = oneLine(rawName) || oneLine(title) || "script";
+  base = base.split(/[\\/]/).pop().toLowerCase();
+  base = base.replace(/\s+/g, "-").replace(/[^a-z0-9._-]+/g, "-").replace(/-+/g, "-").replace(/^[-.]+|[-.]+$/g, "");
+  if (!base) base = "script";
+  if (!base.endsWith(spec.ext)) {
+    base = base.replace(/\.[a-z0-9]+$/i, "");
+    base += spec.ext;
+  }
+  return base;
+}
+
+function buildScriptFile({ title, description, language, tags, run, code, rawName = "" }) {
+  const spec = SUBMIT_LANGS[language] || SUBMIT_LANGS.bash;
+  const date = new Date().toISOString().slice(0, 10);
+  const cleanTags = String(tags ?? "")
+    .split(",")
+    .map((tag) => oneLine(tag).replace(/^#+/, ""))
+    .filter(Boolean)
+    .join(", ");
+  const header = [
+    `${spec.comment} @title: ${oneLine(title)}`,
+    `${spec.comment} @description: ${oneLine(description)}`,
+    cleanTags ? `${spec.comment} @tags: ${cleanTags}` : "",
+    oneLine(run) ? `${spec.comment} @run: ${oneLine(run)}` : "",
+    `${spec.comment} @date: ${date}`,
+  ].filter(Boolean);
+
+  const lines = String(code ?? "")
+    .replace(/\r\n/g, "\n")
+    .replace(/^\n+|\n+$/g, "")
+    .split("\n");
+  const hasShebang = /^#!/.test(lines[0] || "");
+  const body = hasShebang ? lines.slice(1) : lines;
+  const content = [...(hasShebang ? [lines[0]] : []), ...header, "", ...body].join("\n") + "\n";
+  return { content, fileName: slugFileName(rawName, title, spec), spec };
+}
+
+function openSubmit() {
+  rawName = "";
+  const options = Object.entries(SUBMIT_LANGS)
+    .map(([id, spec]) => `<option value="${id}">${esc(spec.label)}</option>`)
+    .join("");
+  const body = `<div class="modal-scroll submit-body">
+    <p class="submit-intro">Fill this in and GitHub opens with the file ready to propose. No cloning, no issue wrangling it lands as a real pull request in <code>scripts/</code> with its <code>@</code>-headers baked in.</p>
+    <form class="submit-form" id="submitForm" novalidate>
+      <div class="submit-row two">
+        <label>Script title
+          <input name="title" required maxlength="80" placeholder="Scream" autocomplete="off" />
+        </label>
+        <label>Language
+          <select name="language">${options}</select>
+        </label>
+      </div>
+      <label>What does it do?
+        <input name="description" required maxlength="160" placeholder="Runs a command and yells the output in ALL CAPS." autocomplete="off" />
+      </label>
+      <div class="submit-row two">
+        <label>Tags <span class="optional">optional</span>
+          <input name="tags" placeholder="fun, prank, terminal" autocomplete="off" />
+        </label>
+        <label>How to run it <span class="optional">optional</span>
+          <input name="run" placeholder='./scream.sh echo "hello world"' autocomplete="off" />
+        </label>
+      </div>
+      <label>File name <span class="optional">optional</span>
+        <input name="filename" placeholder="scream.sh" autocomplete="off" />
+      </label>
+      <p class="submit-path">Will be added as <code id="submitPath">scripts/bash/script.sh</code></p>
+      <label>The script
+        <textarea name="code" rows="10" required spellcheck="false" placeholder="#!/usr/bin/env bash&#10;echo &quot;hello&quot;"></textarea>
+      </label>
+      <div class="submit-actions">
+        <button type="submit" class="mac-btn">Open GitHub to propose →</button>
+        <span class="submit-hint">You review the file on GitHub before anything is committed.</span>
+      </div>
+      <p class="submit-notice" id="submitNotice" hidden></p>
+    </form>
+  </div>`;
+
+  openOverlay(body, "Submit a script");
+
+  const form = $("#submitForm", overlay);
+  const updatePath = () => {
+    const data = new FormData(form);
+    const spec = SUBMIT_LANGS[data.get("language")] || SUBMIT_LANGS.bash;
+    const fileName = slugFileName(data.get("filename") || rawName, data.get("title"), spec);
+    $("#submitPath", overlay).textContent = `scripts/${spec.folder}/${fileName}`;
+  };
+  form.addEventListener("input", (e) => {
+    if (e.target.name === "filename") rawName = e.target.value;
+    updatePath();
+  });
+  updatePath();
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const notice = $("#submitNotice", overlay);
+    notice.hidden = true;
+    const data = new FormData(form);
+    const values = {
+      title: oneLine(data.get("title")),
+      description: oneLine(data.get("description")),
+      language: data.get("language") || "bash",
+      tags: data.get("tags"),
+      run: data.get("run"),
+      code: String(data.get("code") ?? ""),
+    };
+
+    if (!values.title || !values.description || !values.code.trim()) {
+      notice.textContent = "Title, description, and the script itself are required.";
+      notice.hidden = false;
+      return;
+    }
+
+    const { content, fileName, spec } = buildScriptFile({ ...values, rawName: data.get("filename") || rawName });
+    const filePath = `scripts/${spec.folder}/${fileName}`;
+    const fileQuery = `filename=${filePath.split("/").map(encodeURIComponent).join("/")}`;
+    const fullUrl = `${REPO_NEW_FILE_BASE}?${fileQuery}&value=${encodeURIComponent(content)}`;
+
+    if (fullUrl.length <= MAX_PREFILL_URL) {
+      window.open(fullUrl, "_blank", "noopener");
+      closeOverlay();
+      return;
+    }
+
+    // Too long to prefill via URL: open the file page and hand the content to the clipboard instead.
+    window.open(`${REPO_NEW_FILE_BASE}?${fileQuery}`, "_blank", "noopener");
+    const copied = await copyText(content);
+    notice.textContent = copied
+      ? `That script is too long to prefill in the URL, so GitHub opened with the file name ready and the full file is on your clipboard. Paste it into the editor.`
+      : `That script is too long to prefill in the URL. GitHub opened with the file name ready copy this script into the new file manually.`;
+    notice.hidden = false;
+  });
 }
 
 /* ---------- helpers & events ---------- */
@@ -457,8 +619,16 @@ function wireEvents() {
   });
 
   overlay.addEventListener("click", (e) => {
+    const submitTrigger = e.target.closest("[data-open-submit]");
+    if (submitTrigger) {
+      e.preventDefault();
+      openSubmit();
+      return;
+    }
     if (e.target === overlay || e.target.closest("[data-close]")) closeOverlay();
   });
+
+  $("#openSubmit").addEventListener("click", openSubmit);
 
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && !overlay.hidden) closeOverlay();

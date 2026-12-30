@@ -1220,10 +1220,123 @@ main {
   font-size: 13.5px;
 }
 
-.about-links a {
+.about-links a,
+.about-links .link-btn {
   color: #1b3fb0;
   font-weight: 700;
 }
+
+.about-links .link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- submit a script modal ---------- */
+
+.submit-body {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: #222;
+}
+
+.submit-intro {
+  margin: 0 0 14px;
+  line-height: 1.55;
+}
+
+.submit-body code {
+  padding: 1px 5px;
+  background: #f0f0ed;
+  border: 1px solid #d5d5cf;
+  font: 12px var(--font-mono);
+}
+
+.submit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.submit-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.submit-row.two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.submit-form input,
+.submit-form select,
+.submit-form textarea {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1.5px solid #000;
+  border-radius: 0;
+  background: #fff;
+  color: #111;
+  font: 13.5px var(--font-ui);
+}
+
+.submit-form textarea {
+  min-height: 190px;
+  resize: vertical;
+  font: 12.5px/1.5 var(--font-mono);
+  tab-size: 2;
+}
+
+.submit-form input:focus,
+.submit-form select:focus,
+.submit-form textarea:focus {
+  outline: 2px solid #1b3fb0;
+  outline-offset: 1px;
+}
+
+.submit-form .optional {
+  color: #777;
+  font-weight: 400;
+  font-size: 11.5px;
+}
+
+.submit-path {
+  margin: 0;
+  font-size: 12px;
+  color: #555;
+}
+
+.submit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.submit-hint {
+  flex: 1;
+  min-width: 180px;
+  font-size: 12px;
+  color: #666;
+}
+
+.submit-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1.5px dashed #000;
+  background: #f6f6f4;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+
 
 .about-join {
   margin: 18px 0 0;
@@ -1317,6 +1430,10 @@ main {
 
   .modal-head h2 {
     font-size: 18px;
+  }
+
+  .submit-row.two {
+    grid-template-columns: 1fr;
   }
 }
 
