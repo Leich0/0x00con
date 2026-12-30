@@ -4,9 +4,12 @@ const state = {
   scripts: [],
   view: "recent",
   query: "",
+  featuredPage: 0,
   copyCounts: loadStore("vault-copies"),
   openCounts: loadStore("vault-opens"),
 };
+
+const FEATURED_PAGE_SIZE = 5;
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -135,7 +138,10 @@ function renderHero() {
   const sorted = sortByDate(state.scripts);
   $("#heroTitle").textContent = `Script Vault ${state.scripts.length} scripts, mostly harmless`;
 
-  const featured = sorted.slice(0, 5);
+  const pages = Math.ceil(sorted.length / FEATURED_PAGE_SIZE);
+  state.featuredPage = Math.min(state.featuredPage, Math.max(0, pages - 1));
+  const start = state.featuredPage * FEATURED_PAGE_SIZE;
+  const featured = sorted.slice(start, start + FEATURED_PAGE_SIZE);
   $("#featured").innerHTML = featured
     .map(
       (s) => `<button type="button" class="feature" data-open="${esc(s.id)}" title="Open ${esc(s.title)}">
@@ -145,12 +151,12 @@ function renderHero() {
     )
     .join("");
 
-  const dots = Math.max(5, Math.min(9, state.scripts.length));
-  const active = Math.floor(dots / 2);
   $("#heroDots").innerHTML = Array.from(
-    { length: dots },
-    (_, i) => `<span class="dot${i === active ? " active" : ""}"></span>`,
+    { length: pages },
+    (_, i) =>
+      `<button type="button" class="dot${i === state.featuredPage ? " active" : ""}" data-slide="${i}" aria-label="Show featured scripts page ${i + 1} of ${pages}" aria-current="${i === state.featuredPage ? "true" : "false"}"></button>`,
   ).join("");
+  $("#heroDots").hidden = pages <= 1;
 }
 
 function cardHtml(script) {
@@ -419,6 +425,15 @@ function wireEvents() {
   };
 
   $("#featured").addEventListener("click", openFromEvent);
+
+  $("#heroDots").addEventListener("click", (e) => {
+    const dot = e.target.closest(".dot[data-slide]");
+    if (!dot) return;
+    const page = Number(dot.dataset.slide);
+    if (!Number.isInteger(page) || page === state.featuredPage) return;
+    state.featuredPage = page;
+    renderHero();
+  });
 
   $("#content").addEventListener("click", (e) => {
     const more = e.target.closest("[data-more]");
