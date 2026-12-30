@@ -363,20 +363,20 @@ function openScript(id) {
 
 function openAbout() {
   const body = `<div class="modal-scroll about-body">
-    <p><strong>Script Vault</strong> is a tiny static site for useful, weird, and slightly haunted scripts. Everything lives in the repo's <code>scripts/</code> folder no database, no backend.</p>
-    <p>To add one, drop a file into <code>scripts/&lt;language&gt;/</code> with a header like:</p>
+    <p><strong>Script Vault</strong> is a tiny static site for useful, weird, and slightly haunted scripts. everything lives in the repo's <code>scripts/</code> folder no database, no backend.</p>
+    <p>to add one, drop a file into <code>scripts/&lt;language&gt;/</code> with a header like:</p>
     <pre># @title: My script
 # @description: What it does, in one line.
 # @tags: fun, bash
-# @run: ./my-script.sh
+# @run: ./my-script.sh (or any other lang u like)
 # @date: MM/DD/YYYY</pre>
-    <p>Then run <code>node build.mjs</code> (or just push GitHub Actions bakes and deploys it) and it shows up here.</p>
+    <p>then run <code>node build.mjs</code> (or just push github actions bakes and deploys it) and it shows up here.</p>
     <p class="about-links">
-      <button type="button" class="link-btn" data-open-submit>Submit a script →</button>
+      <button type="button" class="link-btn" data-open-submit>Submit a script</button>
       <span aria-hidden="true">·</span>
-      <a href="https://github.com/Leich0/little_aca_of_Wonders/issues/new?template=feedback.yml" target="_blank" rel="noopener">Send site feedback →</a>
+      <a href="https://github.com/Leich0/little_aca_of_Wonders/issues/new?template=feedback.yml" target="_blank" rel="noopener">Send your feedback</a>
     </p>
-    <p class="about-join">and yeah u can join us add some ridiculous scripts that you have made the first time u started to code&nbsp;<span class="about-join-emoji" aria-hidden="true">✨</span></p>
+    <p class="about-join">and yeah u can join us by adding some simple and ridiculous scripts that you have made the first time u started to code&nbsp;<span class="about-join-emoji" aria-hidden="true">✨</span></p>
     <p>the only rule is JUST DON'T USE AI :)</p>
   </div>`;
   openOverlay(body, "About Script Vault");

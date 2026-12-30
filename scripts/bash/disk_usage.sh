@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 
-# @title: My script
+# @title: disk usage
 # @description: What it does, in one line.
 # @tags: fun, bash
-# @run: ./my-script.sh
+# @run: ./disk_usage.sh
 # @date: 12/27/2026
 
 target="${1:-.}"
-du -h --max-depth=1 "$target" 2>/dev/null | sort -hr | head -n 10
+du -h | awk '{$1=$1; print}'
+
+# (this one is kinda silly)

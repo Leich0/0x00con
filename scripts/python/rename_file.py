@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+
+
 # @title: Batch Renamer
 # @description: Renames files in the current folder with a find/replace pair, showing a dry-run preview first.
 # @tags: files, useful, regex

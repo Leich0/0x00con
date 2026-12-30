@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+
+
 # @title: Excuse Generator
 # @description: Prints a random, extremely plausible excuse for why the code doesn't work.
 # @tags: fun, python, generator
