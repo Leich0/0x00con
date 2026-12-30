@@ -487,9 +487,31 @@ function initClock() {
   el.textContent = now.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
 }
 
+function heroTimeOfDay(date = new Date()) {
+  const hour = date.getHours();
+  if (hour >= 5 && hour < 11) return "morning";
+  if (hour >= 17 && hour < 21) return "evening";
+  if (hour >= 21 || hour < 5) return "night";
+  return "day";
+}
+
+function initHeroPattern() {
+  const apply = () => {
+    const time = heroTimeOfDay();
+    if (document.documentElement.dataset.heroTime !== time) {
+      document.documentElement.dataset.heroTime = time;
+    }
+  };
+  apply();
+  // keep the background in sync if the page stays open across a time boundary
+  setInterval(apply, 60 * 1000);
+  document.addEventListener("visibilitychange", apply);
+}
+
 async function init() {
   wireEvents();
   initClock();
+  initHeroPattern();
   try {
     const res = await fetch("scripts.json", { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);

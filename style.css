@@ -408,6 +408,22 @@ a {
   overflow: hidden;
 }
 
+/* hero pattern + palette change with the visitor's local time of day */
+:root[data-hero-time="morning"] .hero {
+  background-color: #1c1c0d;
+  background-image: url("assets/pattern-morning.svg");
+}
+
+:root[data-hero-time="evening"] .hero {
+  background-color: #20142f;
+  background-image: url("assets/pattern-evening.svg");
+}
+
+:root[data-hero-time="night"] .hero {
+  background-color: #0a1422;
+  background-image: url("assets/pattern-night.svg");
+}
+
 .hero::before {
   content: "";
   position: absolute;

@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="300" viewBox="0 0 420 300" fill="none" stroke="#6e4a88" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- evening doodle pattern: music, movies and retro gadgets -->
+  <g opacity="0.85">
+    <!-- vinyl record -->
+    <circle cx="54" cy="50" r="24"/>
+    <circle cx="54" cy="50" r="9"/>
+    <circle cx="54" cy="50" r="2.5" stroke="#c47a5a"/>
+    <!-- headphones -->
+    <path d="M126 56v-8a22 22 0 0 1 44 0v8"/>
+    <rect x="120" y="54" width="12" height="24" rx="4"/>
+    <rect x="164" y="54" width="12" height="24" rx="4"/>
+    <!-- cassette -->
+    <rect x="222" y="28" width="72" height="44" rx="4"/>
+    <circle cx="244" cy="50" r="7"/>
+    <circle cx="272" cy="50" r="7"/>
+    <path d="M236 72l5-10h34l5 10"/>
+    <!-- gamepad -->
+    <rect x="336" y="34" width="72" height="34" rx="16"/>
+    <path d="M348 51h16M356 43v16"/>
+    <circle cx="384" cy="45" r="3"/>
+    <circle cx="393" cy="55" r="3"/>
+  </g>
+  <g opacity="0.8">
+    <!-- old tv -->
+    <rect x="28" y="112" width="66" height="46" rx="3"/>
+    <path d="M44 100l16 12M78 100l-16 12"/>
+    <rect x="36" y="118" width="50" height="30"/>
+    <path d="M58 126l10 7-10 7z" stroke="#c47a5a"/>
+    <path d="M46 158v8M78 158v8"/>
+    <!-- music note -->
+    <path d="M154 168v-44l28-8v44"/>
+    <circle cx="145" cy="168" r="9"/>
+    <circle cx="173" cy="160" r="9"/>
+    <path d="M154 124l28-8"/>
+    <!-- disco ball -->
+    <path d="M252 92v10"/>
+    <circle cx="252" cy="128" r="22" stroke="#c47a5a"/>
+    <path d="M230 128h44M252 106v44"/>
+    <path d="M238 112l28 32M266 112l-28 32"/>
+    <path d="M224 142l-6 4M280 142l6 4M224 114l-6-4M280 114l6-4" stroke="#c47a5a"/>
+    <!-- drink cup -->
+    <path d="M348 118h30l-4 46h-22z"/>
+    <path d="M344 118h38M370 118l8-20"/>
+    <path d="M360 130v26M368 130v26"/>
+  </g>
+  <g opacity="0.8">
+    <!-- floppy disk -->
+    <path d="M44 212h38l12 12v46H44z"/>
+    <path d="M54 212v18h24v-18"/>
+    <rect x="56" y="242" width="22" height="20"/>
+    <!-- speaker -->
+    <rect x="132" y="212" width="40" height="64" rx="4"/>
+    <circle cx="152" cy="230" r="10"/>
+    <circle cx="152" cy="258" r="6" stroke="#c47a5a"/>
+    <!-- speech bubble -->
+    <path d="M226 218h44a8 8 0 0 1 8 8v26a8 8 0 0 1-8 8h-26l-14 12v-12h-4a8 8 0 0 1-8-8v-26a8 8 0 0 1 8-8z"/>
+    <path d="M236 240h24M236 248h16"/>
+    <!-- clapperboard -->
+    <rect x="322" y="230" width="56" height="42" rx="2"/>
+    <path d="M322 242h56"/>
+    <path d="M328 230l10-14M344 230l10-14M360 230l10-14"/>
+  </g>
+  <g opacity="0.8">
+    <path d="M330 72l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" stroke="#c47a5a"/>
+    <path d="M96 78l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" stroke="#c47a5a"/>
+    <circle cx="110" cy="190" r="4"/>
+    <circle cx="402" cy="184" r="4"/>
+    <circle cx="214" cy="82" r="3"/>
+    <path d="M398 62l8-8M406 62l-8-8"/>
+  </g>
+</svg>

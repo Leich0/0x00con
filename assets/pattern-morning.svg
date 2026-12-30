@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="300" viewBox="0 0 420 300" fill="none" stroke="#635629" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- morning doodle pattern: sunrise, coffee, alarms and to-do lists -->
+  <g opacity="0.85">
+    <!-- sunrise -->
+    <circle cx="54" cy="54" r="16" stroke="#c97a3e"/>
+    <path d="M54 22v8M32 32l6 6M76 32l-6 6M22 54h8M78 54h8" stroke="#c97a3e"/>
+    <path d="M20 70h68"/>
+    <!-- alarm clock -->
+    <circle cx="156" cy="48" r="20"/>
+    <path d="M156 48V37M156 48l9 5"/>
+    <path d="M141 30l-8-8M171 30l8-8"/>
+    <path d="M145 66l-5 9M167 66l5 9"/>
+    <!-- coffee cup -->
+    <path d="M242 30h26v22a10 10 0 0 1-10 10h-6a10 10 0 0 1-10-10z"/>
+    <path d="M268 36h6a7 7 0 0 1 0 14h-6"/>
+    <path d="M248 22c0-5 5-5 5-10M257 22c0-5 5-5 5-10"/>
+    <!-- mail envelope -->
+    <rect x="332" y="28" width="52" height="36" rx="2"/>
+    <path d="M332 28l26 22 26-22"/>
+  </g>
+  <g opacity="0.8">
+    <!-- terminal window -->
+    <rect x="28" y="108" width="72" height="50" rx="3"/>
+    <path d="M28 120h72"/>
+    <path d="M38 133l7 6-7 6M51 145h13"/>
+    <!-- clipboard checklist -->
+    <rect x="144" y="108" width="44" height="62" rx="2"/>
+    <rect x="158" y="100" width="16" height="10" rx="2"/>
+    <path d="M152 128l5 5 9-10M172 130h10"/>
+    <path d="M152 146l5 5 9-10M172 148h10"/>
+    <!-- plant sprout -->
+    <path d="M250 148h26l-4 24h-18z"/>
+    <path d="M263 148v-20"/>
+    <path d="M263 136c-10-2-14-10-12-16 8 0 14 6 12 16z"/>
+    <path d="M263 128c10-2 14-10 12-16-8 0-14 6-12 16z"/>
+    <!-- growth chart -->
+    <path d="M338 170v-32M360 170v-50M382 170v-22"/>
+    <path d="M330 170h60"/>
+  </g>
+  <g opacity="0.8">
+    <!-- calendar -->
+    <rect x="32" y="206" width="58" height="52" rx="3"/>
+    <path d="M32 220h58M46 198v14M76 198v14"/>
+    <path d="M44 234h8M62 234h8M44 248h8M62 248h8"/>
+    <!-- open book -->
+    <path d="M128 224c8-5 18-5 26 0 8-5 18-5 26 0v36c-8-5-18-5-26 0-8-5-18-5-26 0z"/>
+    <path d="M154 224v36"/>
+    <path d="M136 236h10M162 236h10M136 246h10M162 246h10"/>
+    <!-- lightbulb -->
+    <circle cx="252" cy="232" r="18"/>
+    <path d="M244 248h16M246 254h12M249 260h6" stroke="#c97a3e"/>
+    <path d="M252 204v-6M226 214l-5-5M278 214l5-5M220 236h-6M284 236h6" stroke="#c97a3e"/>
+    <!-- pencil -->
+    <path d="M350 238l8-26 34-34 18 18-34 34z"/>
+    <path d="M388 180l18 18M356 216l18 18M350 238l8-18"/>
+  </g>
+  <g opacity="0.8">
+    <path d="M108 76l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" stroke="#c97a3e"/>
+    <path d="M304 84l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" stroke="#c97a3e"/>
+    <circle cx="110" cy="196" r="4"/>
+    <circle cx="404" cy="128" r="4"/>
+    <circle cx="24" cy="182" r="3"/>
+    <path d="M304 196l10-10M314 196l-10-10"/>
+  </g>
+</svg>

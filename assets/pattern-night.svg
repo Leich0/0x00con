@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="300" viewBox="0 0 420 300" fill="none" stroke="#2f4f72" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- night doodle pattern: moon, stars, sleeping robot and a rocket -->
+  <g opacity="0.85">
+    <!-- crescent moon -->
+    <path d="M50 26a26 26 0 1 0 32 42A30 30 0 0 1 50 26z" stroke="#b8a45a"/>
+    <!-- sleeping terminal -->
+    <rect x="124" y="26" width="72" height="46" rx="3"/>
+    <path d="M124 38h72"/>
+    <path d="M140 50h9l-9 10h9M156 44h7l-7 8h7"/>
+    <!-- constellation -->
+    <circle cx="242" cy="42" r="3" stroke="#b8a45a"/>
+    <circle cx="272" cy="28" r="3" stroke="#b8a45a"/>
+    <circle cx="304" cy="50" r="3" stroke="#b8a45a"/>
+    <circle cx="336" cy="30" r="3" stroke="#b8a45a"/>
+    <path d="M242 42l30-14M272 28l32 22M304 50l32-20"/>
+    <!-- shooting star -->
+    <path d="M364 66l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" stroke="#b8a45a"/>
+    <path d="M386 62h22M390 78h18" stroke="#b8a45a"/>
+  </g>
+  <g opacity="0.8">
+    <!-- sleeping robot -->
+    <rect x="34" y="104" width="56" height="44" rx="6"/>
+    <path d="M62 104V92"/>
+    <circle cx="62" cy="86" r="5"/>
+    <path d="M46 126h6M72 126h6M56 138h12"/>
+    <path d="M34 120h-8M90 120h8"/>
+    <path d="M100 108h9l-9 10h9M114 94h6l-6 7h6"/>
+    <!-- ringed planet -->
+    <circle cx="164" cy="138" r="20"/>
+    <ellipse cx="164" cy="138" rx="32" ry="9" transform="rotate(-18 164 138)"/>
+    <!-- bed -->
+    <path d="M230 154v-26h44a12 12 0 0 1 12 12v14"/>
+    <path d="M230 146h56M230 154v8M286 154v8"/>
+    <rect x="236" y="132" width="14" height="10" rx="3"/>
+    <!-- desk lamp -->
+    <path d="M360 120l18-10"/>
+    <path d="M344 132h44l6 22h-56z"/>
+    <path d="M360 154v16M346 170h28"/>
+    <path d="M344 144l-8 4M386 144l8 4"/>
+  </g>
+  <g opacity="0.8">
+    <!-- window -->
+    <rect x="30" y="214" width="64" height="56" rx="3"/>
+    <path d="M62 214v56M30 242h64"/>
+    <!-- big zzz -->
+    <path d="M132 244h14l-14 16h14M152 228h9l-9 11h9M166 216h6l-6 8h6"/>
+    <!-- rocket -->
+    <path d="M284 206c10 8 16 22 16 38l-10 8h-12l-10-8c0-16 6-30 16-38z"/>
+    <circle cx="284" cy="232" r="6" stroke="#b8a45a"/>
+    <path d="M270 240l-12 14 12-4M298 240l12 14-12-4"/>
+    <path d="M278 252l6 12 6-12"/>
+    <!-- cloud -->
+    <path d="M342 256c-8 0-14-5-14-12s6-12 13-12c3-8 12-13 21-11 7 1 12 6 14 12 7 0 12 5 12 12s-6 11-13 11z"/>
+  </g>
+  <g opacity="0.8">
+    <path d="M100 210l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" stroke="#b8a45a"/>
+    <path d="M216 80l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+    <circle cx="108" cy="182" r="4"/>
+    <circle cx="398" cy="112" r="4"/>
+    <circle cx="24" cy="192" r="3"/>
+    <path d="M210 196l8-8M218 196l-8-8"/>
+  </g>
+</svg>
