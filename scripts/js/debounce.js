@@ -1,10 +1,10 @@
 #!/usr/bin/node
 
-// @title: My script
-// @description: What it does, in one line.
+// @title: debouncing
+// @description: it pisses u off :)
 // @tags: fun, bash
-// @run: ./my-script.sh
-// @date: MM/DD/YYYY
+// @run: ./debounce.js
+// @date: 12/29/2026
 
 
 export function debounce(fn, wait = 250) {
