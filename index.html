@@ -144,8 +144,20 @@
     <!-- hero with line-art pattern and featured script previews -->
     <section class="hero">
       <h1 id="heroTitle">Script Vault useful, weird, and slightly haunted</h1>
-      <div class="featured" id="featured" aria-label="Featured scripts"></div>
-      <div class="dots" id="heroDots" role="group" aria-label="Featured scripts pages"></div>
+      <div class="featured-stage">
+        <button type="button" class="hero-arrow" id="heroPrev" aria-label="Previous recent scripts">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m14.5 5-7 7 7 7" />
+          </svg>
+        </button>
+        <div class="featured" id="featured" aria-label="Recent scripts"></div>
+        <button type="button" class="hero-arrow" id="heroNext" aria-label="Next recent scripts">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9.5 5 7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+      <div class="dots" id="heroDots" role="group" aria-label="Recent scripts pages"></div>
     </section>
 
     <main>

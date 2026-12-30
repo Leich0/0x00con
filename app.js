@@ -10,6 +10,7 @@ const state = {
 };
 
 const FEATURED_PAGE_SIZE = 5;
+const FEATURED_LIMIT = 10;
 
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
@@ -144,13 +145,13 @@ function renderStats() {
 }
 
 function renderHero() {
-  const sorted = sortByDate(state.scripts);
+  const recent = sortByDate(state.scripts).slice(0, FEATURED_LIMIT);
   $("#heroTitle").textContent = `Script Vault ${state.scripts.length} scripts, mostly harmless`;
 
-  const pages = Math.ceil(sorted.length / FEATURED_PAGE_SIZE);
+  const pages = Math.ceil(recent.length / FEATURED_PAGE_SIZE);
   state.featuredPage = Math.min(state.featuredPage, Math.max(0, pages - 1));
   const start = state.featuredPage * FEATURED_PAGE_SIZE;
-  const featured = sorted.slice(start, start + FEATURED_PAGE_SIZE);
+  const featured = recent.slice(start, start + FEATURED_PAGE_SIZE);
   $("#featured").innerHTML = featured
     .map(
       (s) => `<button type="button" class="feature" data-open="${esc(s.id)}" title="Open ${esc(s.title)}">
@@ -166,6 +167,13 @@ function renderHero() {
       `<button type="button" class="dot${i === state.featuredPage ? " active" : ""}" data-slide="${i}" aria-label="Show featured scripts page ${i + 1} of ${pages}" aria-current="${i === state.featuredPage ? "true" : "false"}"></button>`,
   ).join("");
   $("#heroDots").hidden = pages <= 1;
+
+  const prevBtn = $("#heroPrev");
+  const nextBtn = $("#heroNext");
+  prevBtn.hidden = pages <= 1;
+  nextBtn.hidden = pages <= 1;
+  prevBtn.disabled = state.featuredPage <= 0;
+  nextBtn.disabled = state.featuredPage >= pages - 1;
 }
 
 function cardHtml(script) {
@@ -381,19 +389,123 @@ const REPO_NEW_FILE_BASE = "https://github.com/Leich0/little_aca_of_Wonders/new/
 const MAX_PREFILL_URL = 7000;
 
 const SUBMIT_LANGS = {
-  bash: { label: "Bash", folder: "bash", ext: ".sh", comment: "#" },
-  zsh: { label: "Zsh", folder: "zsh", ext: ".zsh", comment: "#" },
-  python: { label: "Python", folder: "python", ext: ".py", comment: "#" },
-  javascript: { label: "JavaScript", folder: "js", ext: ".js", comment: "//" },
-  typescript: { label: "TypeScript", folder: "ts", ext: ".ts", comment: "//" },
-  ruby: { label: "Ruby", folder: "ruby", ext: ".rb", comment: "#" },
-  lua: { label: "Lua", folder: "lua", ext: ".lua", comment: "--" },
-  c: { label: "C", folder: "c", ext: ".c", comment: "//" },
-  cpp: { label: "C++", folder: "cpp", ext: ".cpp", comment: "//" },
-  go: { label: "Go", folder: "go", ext: ".go", comment: "//" },
-  rust: { label: "Rust", folder: "rust", ext: ".rs", comment: "//" },
-  perl: { label: "Perl", folder: "perl", ext: ".pl", comment: "#" },
-  php: { label: "PHP", folder: "php", ext: ".php", comment: "//" },
+  bash: {
+    label: "Bash",
+    folder: "bash",
+    ext: ".sh",
+    comment: "#",
+    sample: '#!/usr/bin/env bash\necho "hello world"',
+    file: "scream.sh",
+    run: './scream.sh echo "hello world"',
+  },
+  zsh: {
+    label: "Zsh",
+    folder: "zsh",
+    ext: ".zsh",
+    comment: "#",
+    sample: '#!/usr/bin/env zsh\necho "hello world"',
+    file: "scream.zsh",
+    run: "./scream.zsh",
+  },
+  python: {
+    label: "Python",
+    folder: "python",
+    ext: ".py",
+    comment: "#",
+    sample: '#!/usr/bin/env python3\nprint("hello world")',
+    file: "scream.py",
+    run: "python3 scream.py",
+  },
+  javascript: {
+    label: "JavaScript",
+    folder: "js",
+    ext: ".js",
+    comment: "//",
+    sample: '#!/usr/bin/env node\nconsole.log("hello world");',
+    file: "scream.js",
+    run: "node scream.js",
+  },
+  typescript: {
+    label: "TypeScript",
+    folder: "ts",
+    ext: ".ts",
+    comment: "//",
+    sample: 'const message: string = "hello world";\nconsole.log(message);',
+    file: "scream.ts",
+    run: "npx tsx scream.ts",
+  },
+  ruby: {
+    label: "Ruby",
+    folder: "ruby",
+    ext: ".rb",
+    comment: "#",
+    sample: '#!/usr/bin/env ruby\nputs "hello world"',
+    file: "scream.rb",
+    run: "ruby scream.rb",
+  },
+  lua: {
+    label: "Lua",
+    folder: "lua",
+    ext: ".lua",
+    comment: "--",
+    sample: 'print("hello world")',
+    file: "scream.lua",
+    run: "lua scream.lua",
+  },
+  c: {
+    label: "C",
+    folder: "c",
+    ext: ".c",
+    comment: "//",
+    sample: '#include <stdio.h>\n\nint main(void) {\n  printf("hello world\\n");\n  return 0;\n}',
+    file: "scream.c",
+    run: "gcc scream.c -o scream && ./scream",
+  },
+  cpp: {
+    label: "C++",
+    folder: "cpp",
+    ext: ".cpp",
+    comment: "//",
+    sample: '#include <iostream>\n\nint main() {\n  std::cout << "hello world\\n";\n  return 0;\n}',
+    file: "scream.cpp",
+    run: "g++ scream.cpp -o scream && ./scream",
+  },
+  go: {
+    label: "Go",
+    folder: "go",
+    ext: ".go",
+    comment: "//",
+    sample: 'package main\n\nimport "fmt"\n\nfunc main() {\n  fmt.Println("hello world")\n}',
+    file: "scream.go",
+    run: "go run scream.go",
+  },
+  rust: {
+    label: "Rust",
+    folder: "rust",
+    ext: ".rs",
+    comment: "//",
+    sample: 'fn main() {\n    println!("hello world");\n}',
+    file: "scream.rs",
+    run: "rustc scream.rs && ./scream",
+  },
+  perl: {
+    label: "Perl",
+    folder: "perl",
+    ext: ".pl",
+    comment: "#",
+    sample: '#!/usr/bin/env perl\nprint "hello world\\n";',
+    file: "scream.pl",
+    run: "perl scream.pl",
+  },
+  php: {
+    label: "PHP",
+    folder: "php",
+    ext: ".php",
+    comment: "//",
+    sample: '<?php\necho "hello world\\n";',
+    file: "scream.php",
+    run: "php scream.php",
+  },
 };
 
 function oneLine(value) {
@@ -449,7 +561,7 @@ function openSubmit() {
     <form class="submit-form" id="submitForm" novalidate>
       <div class="submit-row two">
         <label>Script title
-          <input name="title" required maxlength="80" placeholder="Scream" autocomplete="off" />
+          <input name="title" required maxlength="80" placeholder="SCRIPT" autocomplete="off" />
         </label>
         <label>Language
           <select name="language">${options}</select>
@@ -463,15 +575,15 @@ function openSubmit() {
           <input name="tags" placeholder="fun, prank, terminal" autocomplete="off" />
         </label>
         <label>How to run it <span class="optional">optional</span>
-          <input name="run" placeholder='./scream.sh echo "hello world"' autocomplete="off" />
+          <input name="run" autocomplete="off" />
         </label>
       </div>
       <label>File name <span class="optional">optional</span>
-        <input name="filename" placeholder="scream.sh" autocomplete="off" />
+        <input name="filename" autocomplete="off" />
       </label>
       <p class="submit-path">Will be added as <code id="submitPath">scripts/bash/script.sh</code></p>
       <label>The script
-        <textarea name="code" rows="10" required spellcheck="false" placeholder="#!/usr/bin/env bash&#10;echo &quot;hello&quot;"></textarea>
+        <textarea name="code" rows="10" required spellcheck="false"></textarea>
       </label>
       <div class="submit-actions">
         <button type="submit" class="mac-btn">Open GitHub to propose →</button>
@@ -484,15 +596,24 @@ function openSubmit() {
   openOverlay(body, "Submit a script");
 
   const form = $("#submitForm", overlay);
+  const codeInput = $('textarea[name="code"]', form);
+  const fileInput = $('input[name="filename"]', form);
+  const runInput = $('input[name="run"]', form);
   const updatePath = () => {
     const data = new FormData(form);
     const spec = SUBMIT_LANGS[data.get("language")] || SUBMIT_LANGS.bash;
     const fileName = slugFileName(data.get("filename") || rawName, data.get("title"), spec);
     $("#submitPath", overlay).textContent = `scripts/${spec.folder}/${fileName}`;
+    codeInput.placeholder = spec.sample;
+    fileInput.placeholder = spec.file;
+    runInput.placeholder = spec.run;
   };
   form.addEventListener("input", (e) => {
     if (e.target.name === "filename") rawName = e.target.value;
     updatePath();
+  });
+  form.addEventListener("change", (e) => {
+    if (e.target.name === "language") updatePath();
   });
   updatePath();
 
@@ -606,6 +727,16 @@ function wireEvents() {
     state.featuredPage = page;
     renderHero();
   });
+
+  const stepHero = (delta) => {
+    const pages = Math.ceil(Math.min(state.scripts.length, FEATURED_LIMIT) / FEATURED_PAGE_SIZE);
+    const page = Math.min(Math.max(0, state.featuredPage + delta), Math.max(0, pages - 1));
+    if (page === state.featuredPage) return;
+    state.featuredPage = page;
+    renderHero();
+  };
+  $("#heroPrev").addEventListener("click", () => stepHero(-1));
+  $("#heroNext").addEventListener("click", () => stepHero(1));
 
   $("#content").addEventListener("click", (e) => {
     const more = e.target.closest("[data-more]");

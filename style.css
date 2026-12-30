@@ -446,13 +446,62 @@ a {
   text-shadow: 0 2px 16px rgba(0, 0, 0, 0.8);
 }
 
+.featured-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  max-width: 1200px;
+  margin: 0 auto 20px;
+}
+
 .featured {
   display: flex;
+  flex: 1 1 auto;
   justify-content: center;
   flex-wrap: wrap;
   gap: 16px;
   max-width: 1120px;
-  margin: 0 auto 20px;
+  margin: 0 auto;
+}
+
+.hero-arrow {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.75);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: background 0.12s ease, transform 0.12s ease, opacity 0.12s ease;
+}
+
+.hero-arrow:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.hero-arrow:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.hero-arrow:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.hero-arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.hero-arrow[hidden] {
+  display: none;
 }
 
 .feature {
@@ -1392,8 +1441,17 @@ main {
     padding: 26px 14px 22px;
   }
 
+  .featured-stage {
+    gap: 8px;
+  }
+
   .featured {
     gap: 12px;
+  }
+
+  .hero-arrow {
+    width: 34px;
+    height: 34px;
   }
 
   .feature {
