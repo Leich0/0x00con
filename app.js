@@ -995,12 +995,18 @@ function wireEvents() {
   const terminalInput = $("#terminalInput");
 
   $("#terminalCta")?.addEventListener("click", () => {
-    terminal.scrollIntoView({ behavior: "smooth", block: "center" });
-    terminalInput.focus({ preventScroll: true });
-    terminal.classList.remove("terminal-window--attention");
-    void terminal.offsetWidth;
-    terminal.classList.add("terminal-window--attention");
-    terminal.addEventListener("animationend", () => terminal.classList.remove("terminal-window--attention"), { once: true });
+    const wasHidden = terminal.hidden;
+    terminal.hidden = false;
+    if (wasHidden) {
+      terminal.classList.remove("terminal-window--attention");
+      void terminal.offsetWidth;
+      terminal.classList.add("terminal-window--attention");
+      terminal.addEventListener("animationend", () => terminal.classList.remove("terminal-window--attention"), { once: true });
+    }
+    requestAnimationFrame(() => {
+      terminal.scrollIntoView({ behavior: "smooth", block: "center" });
+      terminalInput.focus({ preventScroll: true });
+    });
   });
 
   terminal.addEventListener("click", (e) => {
@@ -1190,7 +1196,8 @@ function hideLoader() {
     loader.classList.add("loader--hide");
     loader.setAttribute("aria-hidden", "true");
     loader.addEventListener("transitionend", () => loader.remove(), { once: true });
-    $("#terminalInput")?.focus({ preventScroll: true });
+    const terminal = $("#terminal");
+    if (terminal && !terminal.hidden) $("#terminalInput")?.focus({ preventScroll: true });
   }, wait);
 }
 
