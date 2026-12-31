@@ -146,7 +146,7 @@ function renderStats() {
 
 function renderHero() {
   const recent = sortByDate(state.scripts).slice(0, FEATURED_LIMIT);
-  $("#heroTitle").textContent = `0x00con ${state.scripts.length} scripts, mostly harmless`;
+  $("#heroTitle").textContent = `0x00con OWNS ${state.scripts.length} scripts, The observer is just another .service 🌀`;
 
   const pages = Math.ceil(recent.length / FEATURED_PAGE_SIZE);
   state.featuredPage = Math.min(state.featuredPage, Math.max(0, pages - 1));
