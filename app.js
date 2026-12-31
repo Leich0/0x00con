@@ -146,7 +146,7 @@ function renderStats() {
 
 function renderHero() {
   const recent = sortByDate(state.scripts).slice(0, FEATURED_LIMIT);
-  $("#heroTitle").textContent = `0x00con OWNS ${state.scripts.length} scripts, The observer is just another .service 🌀`;
+  $("#heroTitle").textContent = `0x00con OWNS ${state.scripts.length} scripts, The observer is just another .service`;
 
   const pages = Math.ceil(recent.length / FEATURED_PAGE_SIZE);
   state.featuredPage = Math.min(state.featuredPage, Math.max(0, pages - 1));
@@ -993,21 +993,96 @@ function wireEvents() {
 
   const terminal = $("#terminal");
   const terminalInput = $("#terminalInput");
+  const terminalBackdrop = $("#terminalBackdrop");
+  const terminalTitlebar = $("#terminalTitlebar");
+  const terminalMaximize = $("#terminalMaximize");
+
+  const updateMaximizeButton = () => {
+    const maximized = terminal.classList.contains("terminal-window--maximized");
+    terminalMaximize.setAttribute("aria-label", maximized ? "Restore terminal" : "Maximize terminal");
+    terminalMaximize.title = maximized ? "Restore" : "Maximize";
+    terminalMaximize.textContent = maximized ? "❐" : "□";
+  };
+
+  const hideTerminal = ({ reset = true } = {}) => {
+    if (terminal.hidden) return;
+    terminal.hidden = true;
+    terminalBackdrop.hidden = true;
+    if (!reset) return;
+    terminal.classList.remove("terminal-window--maximized", "terminal-window--dragged");
+    terminal.style.left = "";
+    terminal.style.top = "";
+    updateMaximizeButton();
+  };
+
+  const toggleTerminalMaximize = () => {
+    const maximized = terminal.classList.toggle("terminal-window--maximized");
+    terminal.classList.remove("terminal-window--dragged");
+    terminal.style.left = "";
+    terminal.style.top = "";
+    updateMaximizeButton();
+    terminalInput.focus({ preventScroll: true });
+    return maximized;
+  };
 
   $("#terminalCta")?.addEventListener("click", () => {
     const wasHidden = terminal.hidden;
     terminal.hidden = false;
+    terminalBackdrop.hidden = false;
     if (wasHidden) {
       terminal.classList.remove("terminal-window--attention");
       void terminal.offsetWidth;
       terminal.classList.add("terminal-window--attention");
       terminal.addEventListener("animationend", () => terminal.classList.remove("terminal-window--attention"), { once: true });
     }
-    requestAnimationFrame(() => {
-      terminal.scrollIntoView({ behavior: "smooth", block: "center" });
-      terminalInput.focus({ preventScroll: true });
-    });
+    requestAnimationFrame(() => terminalInput.focus({ preventScroll: true }));
   });
+
+  $("#terminalClose")?.addEventListener("click", () => hideTerminal());
+  $("#terminalMinimize")?.addEventListener("click", () => hideTerminal({ reset: false }));
+  terminalMaximize?.addEventListener("click", toggleTerminalMaximize);
+
+  terminalTitlebar?.addEventListener("dblclick", (e) => {
+    if (e.target.closest("button")) return;
+    toggleTerminalMaximize();
+  });
+
+  let terminalDrag = null;
+  terminalTitlebar?.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || e.target.closest("button")) return;
+    if (terminal.classList.contains("terminal-window--maximized")) return;
+    const rect = terminal.getBoundingClientRect();
+    terminalDrag = {
+      offsetX: e.clientX - rect.left,
+      offsetY: e.clientY - rect.top,
+      width: rect.width,
+    };
+    terminal.classList.add("terminal-window--dragged");
+    terminal.style.left = `${rect.left}px`;
+    terminal.style.top = `${rect.top}px`;
+    terminalTitlebar.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+
+  terminalTitlebar?.addEventListener("pointermove", (e) => {
+    if (!terminalDrag) return;
+    const minX = Math.min(0, 80 - terminalDrag.width);
+    const maxX = window.innerWidth - 80;
+    const minY = 0;
+    const maxY = window.innerHeight - 44;
+    const x = Math.min(Math.max(e.clientX - terminalDrag.offsetX, minX), maxX);
+    const y = Math.min(Math.max(e.clientY - terminalDrag.offsetY, minY), maxY);
+    terminal.style.left = `${x}px`;
+    terminal.style.top = `${y}px`;
+  });
+
+  const endTerminalDrag = (e) => {
+    if (!terminalDrag) return;
+    if (terminalTitlebar.hasPointerCapture(e.pointerId)) terminalTitlebar.releasePointerCapture(e.pointerId);
+    terminalDrag = null;
+  };
+  terminalTitlebar?.addEventListener("pointerup", endTerminalDrag);
+  terminalTitlebar?.addEventListener("pointercancel", endTerminalDrag);
 
   terminal.addEventListener("click", (e) => {
     if (e.target.closest("input, button, a, label")) return;
@@ -1117,7 +1192,9 @@ function wireEvents() {
   $("#openSubmit").addEventListener("click", openSubmit);
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape" && !overlay.hidden) closeOverlay();
+    if (e.key !== "Escape") return;
+    if (!overlay.hidden) closeOverlay();
+    else if (!$("#terminal").hidden) hideTerminal();
   });
 
   $("#aboutBtn").addEventListener("click", openAbout);

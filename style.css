@@ -695,60 +695,124 @@ main {
 
 /* ---------- 0x00con Linux terminal ---------- */
 
+.terminal-backdrop[hidden] {
+  display: none;
+}
+
+.terminal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(2, 5, 3, 0.72);
+  backdrop-filter: blur(3px);
+  animation: terminal-fade-in 0.15s ease-out;
+}
+
+@keyframes terminal-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 .terminal-window[hidden] {
   display: none;
 }
 
 .terminal-window {
-  width: min(760px, 100%);
-  margin: 0 auto 16px;
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  width: min(760px, calc(100vw - 32px));
+  max-height: min(82vh, 640px);
+  margin: 0;
   overflow: hidden;
   background: #0b0e0b;
-  border: 1px solid #3b3f39;
-  border-radius: 6px;
+  border: 1px solid #4a5048;
+  border-radius: 10px;
   color: #e7efe3;
   font-family: var(--font-mono);
-  box-shadow: 0 0 0 1px #070907, 0 12px 28px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 1px #070907, 0 24px 64px rgba(0, 0, 0, 0.72), 0 8px 20px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -50%);
   transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.terminal-window--dragged {
+  transform: none;
+}
+
+.terminal-window--maximized {
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  width: auto;
+  max-height: none;
+  border-radius: 8px;
+  transform: none;
+}
+
+.terminal-window--maximized .terminal-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.terminal-window--maximized .terminal-output {
+  flex: 1 1 auto;
+  max-height: none;
+  min-height: 0;
 }
 
 .terminal-window:focus-within {
   border-color: #6c9b62;
-  box-shadow: 0 0 0 1px #070907, 0 0 0 2px rgba(123, 212, 75, 0.14), 0 12px 28px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 0 1px #070907, 0 0 0 2px rgba(123, 212, 75, 0.14), 0 24px 64px rgba(0, 0, 0, 0.72), 0 8px 20px rgba(0, 0, 0, 0.55);
 }
 
 .terminal-window--attention {
-  animation: terminal-attention 1.1s ease-out;
+  animation: terminal-attention 0.24s ease-out;
 }
 
 @keyframes terminal-attention {
   0% {
     opacity: 0;
-    transform: translateY(-10px);
-    box-shadow: 0 0 0 1px #070907, 0 12px 28px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 0 0 1px #070907, 0 24px 64px rgba(0, 0, 0, 0.72);
   }
-  40% {
+  45% {
     opacity: 1;
-    box-shadow: 0 0 0 1px #070907, 0 0 0 5px rgba(123, 212, 75, 0.32), 0 0 32px rgba(123, 212, 75, 0.25);
+    box-shadow: 0 0 0 1px #070907, 0 0 0 5px rgba(123, 212, 75, 0.3), 0 0 38px rgba(123, 212, 75, 0.24), 0 24px 64px rgba(0, 0, 0, 0.72);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
-    box-shadow: 0 0 0 1px #070907, 0 0 0 2px rgba(123, 212, 75, 0.14), 0 12px 28px rgba(0, 0, 0, 0.55);
+    box-shadow: 0 0 0 1px #070907, 0 24px 64px rgba(0, 0, 0, 0.72), 0 8px 20px rgba(0, 0, 0, 0.55);
   }
 }
 
 .terminal-titlebar {
   display: flex;
+  flex: 0 0 auto;
   align-items: center;
   gap: 9px;
-  height: 32px;
-  padding: 0 12px;
-  background: linear-gradient(to bottom, #30342e, #20241f);
+  height: 36px;
+  padding: 0 10px 0 12px;
+  background: linear-gradient(to bottom, #323730, #20241f);
   border-bottom: 1px solid #3b3f39;
   color: #cbd5c6;
   font-size: 11.5px;
   user-select: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.terminal-titlebar:active {
+  cursor: grabbing;
+}
+
+.terminal-window--maximized .terminal-titlebar {
+  cursor: default;
 }
 
 .terminal-icon {
@@ -777,7 +841,50 @@ main {
   letter-spacing: 0.04em;
 }
 
+.terminal-window-controls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  cursor: default;
+}
+
+.terminal-control {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #4c534a;
+  border-radius: 50%;
+  background: #2b302a;
+  color: #d4ddd1;
+  font: 700 12px/1 var(--font-mono);
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.terminal-control:hover {
+  background: #454d42;
+  color: #fff;
+}
+
+.terminal-control--close:hover {
+  border-color: #e0685e;
+  background: #c9483f;
+  color: #fff;
+}
+
+.terminal-control:focus-visible {
+  outline: 2px solid #7bd44b;
+  outline-offset: 2px;
+}
+
 .terminal-body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
   padding: 14px 16px 12px;
   background:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px),
@@ -786,7 +893,9 @@ main {
 }
 
 .terminal-output {
-  max-height: 300px;
+  flex: 1 1 auto;
+  min-height: 80px;
+  max-height: 360px;
   overflow-y: auto;
   overflow-x: hidden;
   font-size: 13px;
