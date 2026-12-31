@@ -995,34 +995,14 @@ function wireEvents() {
   const terminalInput = $("#terminalInput");
   const terminalBackdrop = $("#terminalBackdrop");
   const terminalTitlebar = $("#terminalTitlebar");
-  const terminalMaximize = $("#terminalMaximize");
 
-  const updateMaximizeButton = () => {
-    const maximized = terminal.classList.contains("terminal-window--maximized");
-    terminalMaximize.setAttribute("aria-label", maximized ? "Restore terminal" : "Maximize terminal");
-    terminalMaximize.title = maximized ? "Restore" : "Maximize";
-    terminalMaximize.textContent = maximized ? "❐" : "□";
-  };
-
-  const hideTerminal = ({ reset = true } = {}) => {
+  const hideTerminal = () => {
     if (terminal.hidden) return;
     terminal.hidden = true;
     terminalBackdrop.hidden = true;
-    if (!reset) return;
-    terminal.classList.remove("terminal-window--maximized", "terminal-window--dragged");
-    terminal.style.left = "";
-    terminal.style.top = "";
-    updateMaximizeButton();
-  };
-
-  const toggleTerminalMaximize = () => {
-    const maximized = terminal.classList.toggle("terminal-window--maximized");
     terminal.classList.remove("terminal-window--dragged");
     terminal.style.left = "";
     terminal.style.top = "";
-    updateMaximizeButton();
-    terminalInput.focus({ preventScroll: true });
-    return maximized;
   };
 
   $("#terminalCta")?.addEventListener("click", () => {
@@ -1038,19 +1018,11 @@ function wireEvents() {
     requestAnimationFrame(() => terminalInput.focus({ preventScroll: true }));
   });
 
-  $("#terminalClose")?.addEventListener("click", () => hideTerminal());
-  $("#terminalMinimize")?.addEventListener("click", () => hideTerminal({ reset: false }));
-  terminalMaximize?.addEventListener("click", toggleTerminalMaximize);
-
-  terminalTitlebar?.addEventListener("dblclick", (e) => {
-    if (e.target.closest("button")) return;
-    toggleTerminalMaximize();
-  });
+  $("#terminalClose")?.addEventListener("click", hideTerminal);
 
   let terminalDrag = null;
   terminalTitlebar?.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 || e.target.closest("button")) return;
-    if (terminal.classList.contains("terminal-window--maximized")) return;
     const rect = terminal.getBoundingClientRect();
     terminalDrag = {
       offsetX: e.clientX - rect.left,

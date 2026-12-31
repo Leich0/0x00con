@@ -28,7 +28,7 @@
     "run": "./debounce.js",
     "date": "12/29/2026",
     "language": "JavaScript",
-    "code": "#!/usr/bin/node\n\n// @title: debouncing\n// @description: it pisses u off :)\n// @tags: fun, bash\n// @run: ./debounce.js\n// @date: 12/29/2026\n\n\nexport function debounce(fn, wait = 250) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), wait);\n  };\n}\n"
+    "code": "#!/usr/bin/node\n\n// @title: debouncing\n// @description: it pisses u off :)\n// @tags: fun, bash\n// @run: ./debounce.js\n// @date: 12/29/2026\n\n\nexport function debounce(fn, wait = 250) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), wait);\n  };\n}"
   },
   {
     "id": "bash-disk-usage-sh",
