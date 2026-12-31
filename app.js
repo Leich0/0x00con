@@ -1,4 +1,4 @@
-// Script Vault tiny vanilla JS app: loads scripts.json, renders filters + Mac-style modals.
+// 0x00con tiny vanilla JS app: loads scripts.json, renders filters + Mac-style modals.
 
 const state = {
   scripts: [],
@@ -146,7 +146,7 @@ function renderStats() {
 
 function renderHero() {
   const recent = sortByDate(state.scripts).slice(0, FEATURED_LIMIT);
-  $("#heroTitle").textContent = `Script Vault ${state.scripts.length} scripts, mostly harmless`;
+  $("#heroTitle").textContent = `0x00con ${state.scripts.length} scripts, mostly harmless`;
 
   const pages = Math.ceil(recent.length / FEATURED_PAGE_SIZE);
   state.featuredPage = Math.min(state.featuredPage, Math.max(0, pages - 1));
@@ -363,7 +363,7 @@ function openScript(id) {
 
 function openAbout() {
   const body = `<div class="modal-scroll about-body">
-    <p><strong>Script Vault</strong> is a tiny static site for useful, weird, and slightly haunted scripts. everything lives in the repo's <code>scripts/</code> folder no database, no backend.</p>
+    <p><strong>0x00con</strong> is a tiny static site for useful, weird, and slightly haunted scripts. everything lives in the repo's <code>scripts/</code> folder no database, no backend.</p>
     <p>to add one, drop a file into <code>scripts/&lt;language&gt;/</code> with a header like:</p>
     <pre># @title: My script
 # @description: What it does, in one line.
@@ -379,7 +379,7 @@ function openAbout() {
     <p class="about-join">and yeah u can join us by adding some simple and ridiculous scripts that you have made the first time u started to code&nbsp;<span class="about-join-emoji" aria-hidden="true">✨</span></p>
     <p>the only rule is JUST DON'T USE AI :)</p>
   </div>`;
-  openOverlay(body, "About Script Vault");
+  openOverlay(body, "About 0x00con");
 }
 
 /* ---------- submit a script ---------- */
@@ -696,9 +696,9 @@ function setView(view) {
   updatePills();
 }
 
-/* ---------- Script Vault Linux terminal ---------- */
+/* ---------- 0x00con Linux terminal ---------- */
 
-const FS_HOME = "/home/visitor/scriptvault";
+const FS_HOME = "/home/visitor/0x00con";
 const TERMINAL_COMMANDS = [
   ["search [query]", "filter scripts by title, tag, or language"],
   ["ls [path]", "list files and folders"],
@@ -736,7 +736,7 @@ function createTerminalFS(scripts) {
   }
 
   const readme = [
-    "# Script Vault",
+    "# 0x00con",
     "",
     "A tiny vault of useful, weird, and slightly haunted scripts.",
     "",
@@ -756,7 +756,7 @@ function createTerminalFS(scripts) {
 
   return fsDir({
     home: fsDir({
-      visitor: fsDir({ scriptvault: vault }),
+      visitor: fsDir({ "0x00con": vault }),
     }),
   });
 }
@@ -802,7 +802,7 @@ function splitCommandLine(line) {
 }
 
 function terminalPromptHtml() {
-  return `<span class="term-user">visitor@scriptvault</span><span class="term-sep">:</span><span class="term-path">${esc(displayFsPath(terminalCwd))}</span><span class="term-sep">$</span>`;
+  return `<span class="term-user">visitor@0x00con</span><span class="term-sep">:</span><span class="term-path">${esc(displayFsPath(terminalCwd))}</span><span class="term-sep">$</span>`;
 }
 
 function updateTerminalLocation() {
@@ -810,7 +810,7 @@ function updateTerminalLocation() {
   const promptPath = $("#terminalPrompt .term-path");
   if (promptPath) promptPath.textContent = shown;
   const title = $("#terminalTitle");
-  if (title) title.textContent = `visitor@scriptvault: ${shown}`;
+  if (title) title.textContent = `visitor@0x00con: ${shown}`;
 }
 
 function terminalPrint(html, className = "") {

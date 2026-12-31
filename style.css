@@ -1,5 +1,5 @@
 /* ============================================================
-   Script Vault dark retro vault theme
+   0x00con dark retro vault theme
    ============================================================ */
 
 :root {
@@ -449,11 +449,11 @@ a {
 .terminal-cta {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
   width: fit-content;
   max-width: 100%;
-  margin: 0 auto 24px;
-  padding: 9px 15px 9px 11px;
+  margin: 0 auto 20px;
+  padding: 7px 13px 7px 9px;
   border: 1px solid #7bd44b;
   border-radius: 2px;
   background: rgba(5, 14, 7, 0.88);
@@ -485,50 +485,21 @@ a {
   display: grid;
   place-items: center;
   flex: 0 0 auto;
-  width: 30px;
-  height: 30px;
+  width: 26px;
+  height: 26px;
   border: 1px solid #416b37;
   background: #0c1c0a;
   color: #7bd44b;
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: -0.04em;
 }
 
-.terminal-cta-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
-
 .terminal-cta-title {
   color: #eaf7e6;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.01em;
-}
-
-.terminal-cta-sub {
-  color: #9bb596;
-  font-size: 10.5px;
-}
-
-.terminal-cta-arrow {
-  flex: 0 0 auto;
-  color: #7bd44b;
-  font-size: 15px;
-  animation: cta-bob 1.8s ease-in-out infinite;
-}
-
-@keyframes cta-bob {
-  0%,
-  100% {
-    transform: translateY(-2px);
-  }
-  50% {
-    transform: translateY(3px);
-  }
+  letter-spacing: 0.04em;
 }
 
 .featured-stage {
@@ -722,7 +693,7 @@ main {
   padding: 34px 22px 12px;
 }
 
-/* ---------- Script Vault Linux terminal ---------- */
+/* ---------- 0x00con Linux terminal ---------- */
 
 .terminal-window[hidden] {
   display: none;

@@ -1,5 +1,5 @@
 name: Website feedback
-description: Tell us what you think about the Script Vault website.
+description: Tell us what you think about the 0x00con website.
 title: "[feedback] "
 body:
   - type: markdown
