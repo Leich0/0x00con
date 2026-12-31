@@ -684,10 +684,8 @@ async function copyText(text) {
 
 function setQuery(value, source) {
   state.query = value;
-  for (const input of [$("#mainSearch"), $("#topSearch")]) {
-    if (input && input !== source) input.value = value;
-  }
-  updateRunControls();
+  const topSearch = $("#topSearch");
+  if (topSearch && topSearch !== source) topSearch.value = value;
   renderContent();
   updatePills();
 }
@@ -698,94 +696,11 @@ function setView(view) {
   updatePills();
 }
 
-/* ---------- Windows XP-style Run dialog search ---------- */
-
-function updateRunControls() {
-  const ok = $("#runOk");
-  if (ok) ok.disabled = state.query.trim() === "";
-}
-
-function renderRunSuggestions() {
-  const list = $("#runSuggestions");
-  if (!list) return;
-
-  const langs = languages();
-  const tagCounts = new Map();
-  for (const script of state.scripts) {
-    for (const tag of script.tags) tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
-  }
-  const tags = [...tagCounts.keys()].sort((a, b) => a.localeCompare(b));
-
-  const section = (title, items) =>
-    items.length
-      ? `<div class="run-suggestion-head">${title}</div>${items
-          .map((item) => `<button type="button" class="run-suggestion" role="option" data-suggestion="${esc(item)}">${esc(item)}</button>`)
-          .join("")}`
-      : "";
-
-  list.innerHTML =
-    section("Languages", langs) + section("Tags", tags) || `<div class="run-suggestion-head">Nothing to suggest yet</div>`;
-}
-
-function closeRunSuggestions() {
-  const list = $("#runSuggestions");
-  if (!list) return;
-  list.hidden = true;
-  $("#runComboBtn")?.setAttribute("aria-expanded", "false");
-  $("#mainSearch")?.setAttribute("aria-expanded", "false");
-}
-
-function toggleRunSuggestions(force) {
-  const list = $("#runSuggestions");
-  if (!list) return;
-  const open = force ?? list.hidden;
-  if (!open) {
-    closeRunSuggestions();
-    return;
-  }
-  renderRunSuggestions();
-  list.hidden = false;
-  $("#runComboBtn")?.setAttribute("aria-expanded", "true");
-  $("#mainSearch")?.setAttribute("aria-expanded", "true");
-}
-
-function openRunDialog(query = "") {
-  const dialog = $("#mainSearchForm");
-  if (!dialog) return;
-  if (query.trim()) setQuery(query, null);
-  dialog.hidden = false;
-  closeRunSuggestions();
-  requestAnimationFrame(() => {
-    dialog.scrollIntoView({ behavior: "smooth", block: "center" });
-    $("#mainSearch")?.focus({ preventScroll: true });
-  });
-}
-
-function closeRunDialog() {
-  const dialog = $("#mainSearchForm");
-  if (!dialog || dialog.hidden) return;
-  setQuery("", null);
-  closeRunSuggestions();
-  dialog.hidden = true;
-  $("#terminalInput")?.focus();
-}
-
-function runTopResult() {
-  const query = state.query.trim().toLowerCase();
-  if (!query) {
-    $("#mainSearch")?.focus();
-    return;
-  }
-  const match = sortByDate(state.scripts.filter((s) => matches(s, query)))[0];
-  if (match) openScript(match.id);
-  else $("#mainSearch")?.focus();
-}
-
 /* ---------- Script Vault Linux terminal ---------- */
 
 const FS_HOME = "/home/visitor/scriptvault";
 const TERMINAL_COMMANDS = [
-  ["search [query]", "open the search window (optional search terms)"],
+  ["search [query]", "filter scripts by title, tag, or language"],
   ["ls [path]", "list files and folders"],
   ["cd [path]", "change directory (try: cd scripts, cd ..)"],
   ["pwd", "print the current directory"],
@@ -829,7 +744,7 @@ function createTerminalFS(scripts) {
     "  ls scripts              list the scripts folders",
     "  cd scripts/bash         move into a folder",
     "  cat scripts.json        view the script index",
-    "  search                  open the search window",
+    "  search python           filter scripts from the terminal",
     "",
   ].join("\n");
 
@@ -1042,8 +957,22 @@ function runTerminalCommand(rawLine) {
       break;
     case "search": {
       const query = args.join(" ");
-      terminalPrint(`<span class="term-muted">Opening Script Vault search${query ? ` for “${esc(query)}”` : ""}...</span>`);
-      openRunDialog(query);
+      if (!query) {
+        if (state.query.trim()) {
+          setQuery("", null);
+          terminalPrint(`<span class="term-muted">Search cleared.</span>`);
+        } else {
+          terminalPrint(`<span class="term-muted">Usage: search &lt;query&gt;</span>`);
+          terminalPrint(`<span class="term-muted">Try: search python, search bash, search fun</span>`);
+        }
+        break;
+      }
+      setQuery(query, null);
+      const count = state.scripts.filter((s) => matches(s, query.toLowerCase())).length;
+      terminalPrint(
+        `<span class="term-muted">Searching for “${esc(query)}” — ${count} ${count === 1 ? "match" : "matches"} found below.</span>`,
+      );
+      requestAnimationFrame(() => $("#content")?.scrollIntoView({ behavior: "smooth", block: "start" }));
       break;
     }
     default:
@@ -1060,78 +989,20 @@ function wireEvents() {
   });
 
   $("#topSearchForm").addEventListener("submit", (e) => e.preventDefault());
-  $("#mainSearchForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    closeRunSuggestions();
-    runTopResult();
-  });
-
-  $("#mainSearch").addEventListener("input", (e) => {
-    setQuery(e.target.value, e.target);
-    closeRunSuggestions();
-  });
-  $("#topSearch").addEventListener("input", (e) => {
-    setQuery(e.target.value, e.target);
-    closeRunSuggestions();
-  });
-
-  $("#runComboBtn").addEventListener("click", () => toggleRunSuggestions());
-  $("#runCancel").addEventListener("click", closeRunDialog);
-  $("#runCloseBtn").addEventListener("click", closeRunDialog);
-  $("#runHelpBtn").addEventListener("click", openAbout);
-  $("#runBrowse").addEventListener("click", () => {
-    setQuery("", null);
-    closeRunSuggestions();
-    setView("browse");
-    $("#content").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-
-  $("#mainSearch").addEventListener("keydown", (e) => {
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      toggleRunSuggestions(true);
-    } else if (e.key === "Escape") {
-      closeRunSuggestions();
-    }
-  });
-
-  const suggestions = $("#runSuggestions");
-  suggestions.addEventListener("click", (e) => {
-    const option = e.target.closest("[data-suggestion]");
-    if (!option) return;
-    setQuery(option.dataset.suggestion, null);
-    closeRunSuggestions();
-    $("#mainSearch").focus();
-  });
-  suggestions.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") {
-      closeRunSuggestions();
-      $("#mainSearch").focus();
-      return;
-    }
-    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-    const options = $$(".run-suggestion", suggestions);
-    if (!options.length) return;
-    e.preventDefault();
-    const current = options.indexOf(document.activeElement);
-    const next =
-      e.key === "ArrowDown"
-        ? current < 0
-          ? 0
-          : (current + 1) % options.length
-        : current < 0
-          ? options.length - 1
-          : (current - 1 + options.length) % options.length;
-    options[next].focus();
-  });
-
-  document.addEventListener("click", (e) => {
-    const combo = $("#runCombo");
-    if (combo && !combo.contains(e.target)) closeRunSuggestions();
-  });
+  $("#topSearch").addEventListener("input", (e) => setQuery(e.target.value, e.target));
 
   const terminal = $("#terminal");
   const terminalInput = $("#terminalInput");
+
+  $("#terminalCta")?.addEventListener("click", () => {
+    terminal.scrollIntoView({ behavior: "smooth", block: "center" });
+    terminalInput.focus({ preventScroll: true });
+    terminal.classList.remove("terminal-window--attention");
+    void terminal.offsetWidth;
+    terminal.classList.add("terminal-window--attention");
+    terminal.addEventListener("animationend", () => terminal.classList.remove("terminal-window--attention"), { once: true });
+  });
+
   terminal.addEventListener("click", (e) => {
     if (e.target.closest("input, button, a, label")) return;
     const selection = window.getSelection();
@@ -1169,6 +1040,14 @@ function wireEvents() {
       e.preventDefault();
       clearTerminal();
     }
+  });
+
+  $("#terminalHints")?.addEventListener("click", (e) => {
+    const hint = e.target.closest("[data-terminal-command]");
+    if (!hint) return;
+    terminalInput.value = hint.dataset.terminalCommand;
+    $("#terminalForm").requestSubmit();
+    terminalInput.focus({ preventScroll: true });
   });
 
   const openFromEvent = (e) => {
@@ -1232,18 +1111,7 @@ function wireEvents() {
   $("#openSubmit").addEventListener("click", openSubmit);
 
   document.addEventListener("keydown", (e) => {
-    if (e.key !== "Escape") return;
-    if (!overlay.hidden) {
-      closeOverlay();
-      return;
-    }
-    const suggestionsList = $("#runSuggestions");
-    if (suggestionsList && !suggestionsList.hidden) {
-      closeRunSuggestions();
-      $("#mainSearch")?.focus();
-      return;
-    }
-    if (!$("#mainSearchForm").hidden) closeRunDialog();
+    if (e.key === "Escape" && !overlay.hidden) closeOverlay();
   });
 
   $("#aboutBtn").addEventListener("click", openAbout);
