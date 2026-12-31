@@ -749,10 +749,25 @@ function toggleRunSuggestions(force) {
   $("#mainSearch")?.setAttribute("aria-expanded", "true");
 }
 
-function resetRunSearch() {
+function openRunDialog(query = "") {
+  const dialog = $("#mainSearchForm");
+  if (!dialog) return;
+  if (query.trim()) setQuery(query, null);
+  dialog.hidden = false;
+  closeRunSuggestions();
+  requestAnimationFrame(() => {
+    dialog.scrollIntoView({ behavior: "smooth", block: "center" });
+    $("#mainSearch")?.focus({ preventScroll: true });
+  });
+}
+
+function closeRunDialog() {
+  const dialog = $("#mainSearchForm");
+  if (!dialog || dialog.hidden) return;
   setQuery("", null);
   closeRunSuggestions();
-  $("#mainSearch")?.focus();
+  dialog.hidden = true;
+  $("#terminalInput")?.focus();
 }
 
 function runTopResult() {
@@ -764,6 +779,277 @@ function runTopResult() {
   const match = sortByDate(state.scripts.filter((s) => matches(s, query)))[0];
   if (match) openScript(match.id);
   else $("#mainSearch")?.focus();
+}
+
+/* ---------- Script Vault Linux terminal ---------- */
+
+const FS_HOME = "/home/visitor/scriptvault";
+const TERMINAL_COMMANDS = [
+  ["search [query]", "open the search window (optional search terms)"],
+  ["ls [path]", "list files and folders"],
+  ["cd [path]", "change directory (try: cd scripts, cd ..)"],
+  ["pwd", "print the current directory"],
+  ["cat <file>", "print a file (try: cat README.md)"],
+  ["clear", "clear the terminal"],
+  ["help", "show this help"],
+];
+
+let terminalFS = null;
+let terminalCwd = FS_HOME;
+let terminalPrevCwd = FS_HOME;
+let terminalHistoryIndex = 0;
+let terminalDraft = "";
+const terminalHistory = [];
+
+function fsDir(children = {}) {
+  return { type: "dir", children };
+}
+
+function fsFile(content, extra = {}) {
+  return { type: "file", content, ...extra };
+}
+
+function createTerminalFS(scripts) {
+  const scriptsDir = fsDir();
+  for (const script of scripts) {
+    const folder = script.folder || "misc";
+    if (!scriptsDir.children[folder]) scriptsDir.children[folder] = fsDir();
+    scriptsDir.children[folder].children[script.fileName] = fsFile(script.code, {
+      executable: /^#!/.test(script.code),
+      scriptId: script.id,
+    });
+  }
+
+  const readme = [
+    "# Script Vault",
+    "",
+    "A tiny vault of useful, weird, and slightly haunted scripts.",
+    "",
+    "Useful terminal commands:",
+    "  ls scripts              list the scripts folders",
+    "  cd scripts/bash         move into a folder",
+    "  cat scripts.json        view the script index",
+    "  search                  open the search window",
+    "",
+  ].join("\n");
+
+  const vault = fsDir({
+    "README.md": fsFile(readme),
+    scripts: scriptsDir,
+    "scripts.json": fsFile(JSON.stringify(scripts, null, 2) + "\n"),
+  });
+
+  return fsDir({
+    home: fsDir({
+      visitor: fsDir({ scriptvault: vault }),
+    }),
+  });
+}
+
+function normalizeFsPath(rawPath, base = terminalCwd) {
+  let value = String(rawPath ?? "").trim();
+  if (!value || value === "~") value = FS_HOME;
+  else if (value.startsWith("~/")) value = FS_HOME + value.slice(1);
+  else if (!value.startsWith("/")) value = `${base}/${value}`;
+
+  const parts = [];
+  for (const part of value.split("/")) {
+    if (!part || part === ".") continue;
+    if (part === "..") parts.pop();
+    else parts.push(part);
+  }
+  return "/" + parts.join("/");
+}
+
+function getFsNode(absPath) {
+  if (!terminalFS) return null;
+  if (absPath === "/") return terminalFS;
+  let node = terminalFS;
+  for (const part of absPath.split("/").filter(Boolean)) {
+    if (!node || node.type !== "dir" || !Object.prototype.hasOwnProperty.call(node.children, part)) return null;
+    node = node.children[part];
+  }
+  return node;
+}
+
+function displayFsPath(absPath) {
+  if (absPath === FS_HOME) return "~";
+  if (absPath.startsWith(FS_HOME + "/")) return "~" + absPath.slice(FS_HOME.length);
+  return absPath;
+}
+
+function splitCommandLine(line) {
+  const tokens = [];
+  const re = /"([^"]*)"|'([^']*)'|(\S+)/g;
+  let match;
+  while ((match = re.exec(line))) tokens.push(match[1] ?? match[2] ?? match[3]);
+  return tokens;
+}
+
+function terminalPromptHtml() {
+  return `<span class="term-user">visitor@scriptvault</span><span class="term-sep">:</span><span class="term-path">${esc(displayFsPath(terminalCwd))}</span><span class="term-sep">$</span>`;
+}
+
+function updateTerminalLocation() {
+  const shown = displayFsPath(terminalCwd);
+  const promptPath = $("#terminalPrompt .term-path");
+  if (promptPath) promptPath.textContent = shown;
+  const title = $("#terminalTitle");
+  if (title) title.textContent = `visitor@scriptvault: ${shown}`;
+}
+
+function terminalPrint(html, className = "") {
+  const output = $("#terminalOutput");
+  if (!output) return;
+  const line = document.createElement("div");
+  line.className = `term-line${className ? ` ${className}` : ""}`;
+  line.innerHTML = html;
+  output.append(line);
+  output.scrollTop = output.scrollHeight;
+}
+
+function terminalFileLabel(name, node) {
+  const cls = node.executable ? "term-exec" : /\.(md|json)$/i.test(name) ? "term-doc" : "";
+  return cls ? `<span class="${cls}">${esc(name)}</span>` : esc(name);
+}
+
+function listDirectory(node, flags) {
+  const entries = Object.entries(node.children).sort(([aName, aNode], [bName, bNode]) => {
+    if (aNode.type !== bNode.type) return aNode.type === "dir" ? -1 : 1;
+    return aName.localeCompare(bName);
+  });
+  if (!entries.length) return `<span class="term-muted">(empty)</span>`;
+
+  if (flags.long) {
+    return entries
+      .map(([name, child]) => {
+        const isDir = child.type === "dir";
+        const perms = isDir ? "drwxr-xr-x" : child.executable ? "-rwxr-xr-x" : "-rw-r--r--";
+        const size = isDir ? 4096 : new TextEncoder().encode(child.content ?? "").length;
+        const label = isDir ? `<span class="term-dir">${esc(name)}</span>` : terminalFileLabel(name, child);
+        return `<span class="term-perms">${perms}</span>  <span class="term-size">${String(size).padStart(6, " ")}</span>  ${label}`;
+      })
+      .join("\n");
+  }
+
+  return entries
+    .map(([name, child]) => (child.type === "dir" ? `<span class="term-dir">${esc(name)}</span>` : terminalFileLabel(name, child)))
+    .join("  ");
+}
+
+function terminalLs(args) {
+  const flags = { long: false };
+  const paths = [];
+  for (const arg of args) {
+    if (arg.startsWith("-") && paths.length === 0) {
+      for (const flag of arg.slice(1)) {
+        if (flag === "l") flags.long = true;
+        else if (flag !== "a") {
+          terminalPrint(`ls: invalid option -- '${esc(flag)}'`, "term-error");
+          return;
+        }
+      }
+    } else {
+      paths.push(arg);
+    }
+  }
+  if (!paths.length) paths.push(".");
+
+  for (const raw of paths) {
+    const abs = normalizeFsPath(raw);
+    const node = getFsNode(abs);
+    if (!node) {
+      terminalPrint(`ls: cannot access '${esc(raw)}': No such file or directory`, "term-error");
+      continue;
+    }
+    if (node.type === "dir") {
+      terminalPrint(listDirectory(node, flags));
+    } else {
+      terminalPrint(terminalFileLabel(raw, node));
+    }
+  }
+}
+
+function terminalCd(args) {
+  const target = args[0] ?? "~";
+  const next = target === "-" ? terminalPrevCwd : normalizeFsPath(target);
+  const node = getFsNode(next);
+  if (!node) {
+    terminalPrint(`cd: ${esc(target)}: No such file or directory`, "term-error");
+    return;
+  }
+  if (node.type !== "dir") {
+    terminalPrint(`cd: ${esc(target)}: Not a directory`, "term-error");
+    return;
+  }
+  const previous = terminalCwd;
+  terminalCwd = next;
+  terminalPrevCwd = previous;
+  updateTerminalLocation();
+}
+
+function terminalCat(args) {
+  if (!args.length) {
+    terminalPrint("cat: missing file operand", "term-error");
+    return;
+  }
+  for (const raw of args) {
+    if (raw.startsWith("-")) continue;
+    const node = getFsNode(normalizeFsPath(raw));
+    if (!node) {
+      terminalPrint(`cat: ${esc(raw)}: No such file or directory`, "term-error");
+    } else if (node.type === "dir") {
+      terminalPrint(`cat: ${esc(raw)}: Is a directory`, "term-error");
+    } else {
+      terminalPrint(esc(node.content ?? ""), "term-file");
+    }
+  }
+}
+
+function clearTerminal() {
+  const output = $("#terminalOutput");
+  if (output) output.innerHTML = "";
+}
+
+function runTerminalCommand(rawLine) {
+  terminalPrint(`${terminalPromptHtml()}&nbsp;<span class="term-command">${esc(rawLine)}</span>`);
+  const tokens = splitCommandLine(rawLine);
+  const command = tokens[0];
+  const args = tokens.slice(1);
+  if (!command) return;
+
+  switch (command) {
+    case "help":
+      terminalPrint(`<span class="term-hint">Available commands</span>`);
+      for (const [usage, description] of TERMINAL_COMMANDS) {
+        terminalPrint(`  <span class="term-help-cmd">${esc(usage)}</span><span class="term-muted">${esc(description)}</span>`);
+      }
+      break;
+    case "ls":
+      terminalLs(args);
+      break;
+    case "cd":
+      terminalCd(args);
+      break;
+    case "pwd":
+      terminalPrint(esc(terminalCwd));
+      break;
+    case "cat":
+      terminalCat(args);
+      break;
+    case "clear":
+      clearTerminal();
+      break;
+    case "search": {
+      const query = args.join(" ");
+      terminalPrint(`<span class="term-muted">Opening Script Vault search${query ? ` for “${esc(query)}”` : ""}...</span>`);
+      openRunDialog(query);
+      break;
+    }
+    default:
+      terminalPrint(`${esc(command)}: command not found`, "term-error");
+      terminalPrint(`Type <span class="term-hint">help</span> to see available commands.`, "term-muted");
+  }
 }
 
 function wireEvents() {
@@ -790,8 +1076,8 @@ function wireEvents() {
   });
 
   $("#runComboBtn").addEventListener("click", () => toggleRunSuggestions());
-  $("#runCancel").addEventListener("click", resetRunSearch);
-  $("#runCloseBtn").addEventListener("click", resetRunSearch);
+  $("#runCancel").addEventListener("click", closeRunDialog);
+  $("#runCloseBtn").addEventListener("click", closeRunDialog);
   $("#runHelpBtn").addEventListener("click", openAbout);
   $("#runBrowse").addEventListener("click", () => {
     setQuery("", null);
@@ -842,6 +1128,47 @@ function wireEvents() {
   document.addEventListener("click", (e) => {
     const combo = $("#runCombo");
     if (combo && !combo.contains(e.target)) closeRunSuggestions();
+  });
+
+  const terminal = $("#terminal");
+  const terminalInput = $("#terminalInput");
+  terminal.addEventListener("click", (e) => {
+    if (e.target.closest("input, button, a, label")) return;
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed && terminal.contains(selection.anchorNode)) return;
+    terminalInput.focus();
+  });
+
+  $("#terminalForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const raw = terminalInput.value.trim();
+    terminalInput.value = "";
+    terminalDraft = "";
+    terminalHistoryIndex = terminalHistory.length;
+    if (!raw) return;
+    if (terminalHistory[terminalHistory.length - 1] !== raw) terminalHistory.push(raw);
+    terminalHistoryIndex = terminalHistory.length;
+    runTerminalCommand(raw);
+  });
+
+  terminalInput.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp") {
+      if (!terminalHistory.length) return;
+      e.preventDefault();
+      if (terminalHistoryIndex === terminalHistory.length) terminalDraft = terminalInput.value;
+      terminalHistoryIndex = Math.max(0, terminalHistoryIndex - 1);
+      terminalInput.value = terminalHistory[terminalHistoryIndex] ?? "";
+      requestAnimationFrame(() => terminalInput.setSelectionRange(terminalInput.value.length, terminalInput.value.length));
+    } else if (e.key === "ArrowDown") {
+      if (terminalHistoryIndex >= terminalHistory.length) return;
+      e.preventDefault();
+      terminalHistoryIndex = Math.min(terminalHistory.length, terminalHistoryIndex + 1);
+      terminalInput.value = terminalHistoryIndex === terminalHistory.length ? terminalDraft : terminalHistory[terminalHistoryIndex];
+      requestAnimationFrame(() => terminalInput.setSelectionRange(terminalInput.value.length, terminalInput.value.length));
+    } else if (e.key.toLowerCase() === "l" && e.ctrlKey) {
+      e.preventDefault();
+      clearTerminal();
+    }
   });
 
   const openFromEvent = (e) => {
@@ -906,13 +1233,17 @@ function wireEvents() {
 
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Escape") return;
+    if (!overlay.hidden) {
+      closeOverlay();
+      return;
+    }
     const suggestionsList = $("#runSuggestions");
     if (suggestionsList && !suggestionsList.hidden) {
       closeRunSuggestions();
       $("#mainSearch")?.focus();
       return;
     }
-    if (!overlay.hidden) closeOverlay();
+    if (!$("#mainSearchForm").hidden) closeRunDialog();
   });
 
   $("#aboutBtn").addEventListener("click", openAbout);
@@ -960,6 +1291,7 @@ function initHeroPattern() {
 }
 
 async function init() {
+  terminalFS = createTerminalFS([]);
   wireEvents();
   initClock();
   initHeroPattern();
@@ -969,6 +1301,7 @@ async function init() {
     const data = await res.json();
     if (!Array.isArray(data)) throw new Error("bad scripts.json");
     state.scripts = data;
+    terminalFS = createTerminalFS(state.scripts);
     renderAll();
   } catch (err) {
     $("#stats").textContent = "Couldn't load scripts.json.";
@@ -989,6 +1322,7 @@ function hideLoader() {
     loader.classList.add("loader--hide");
     loader.setAttribute("aria-hidden", "true");
     loader.addEventListener("transitionend", () => loader.remove(), { once: true });
+    $("#terminalInput")?.focus({ preventScroll: true });
   }, wait);
 }
 

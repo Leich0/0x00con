@@ -161,7 +161,7 @@
     </section>
 
     <main>
-      <form class="search-big run-dialog" id="mainSearchForm" role="search" aria-label="Search Script Vault">
+      <form class="search-big run-dialog" id="mainSearchForm" role="search" aria-label="Search Script Vault" hidden>
         <div class="run-titlebar">
           <span class="run-title">Run</span>
           <div class="run-window-controls">
@@ -229,6 +229,36 @@
           </div>
         </div>
       </form>
+
+      <section class="terminal-window" id="terminal" aria-label="Script Vault Linux terminal">
+        <div class="terminal-titlebar">
+          <span class="terminal-icon" aria-hidden="true">&gt;_</span>
+          <span class="terminal-title" id="terminalTitle">visitor@scriptvault: ~</span>
+          <span class="terminal-badge" aria-hidden="true">tty1</span>
+        </div>
+        <div class="terminal-body">
+          <div class="terminal-output" id="terminalOutput" role="log" aria-live="polite" aria-label="Terminal output">
+            <div class="term-line term-muted">Script Vault Linux terminal</div>
+            <div class="term-line">Type <span class="term-hint">help</span> to see available commands.</div>
+            <div class="term-line">Type <span class="term-hint">search</span> to open the search window.</div>
+          </div>
+          <form class="terminal-input-line" id="terminalForm" autocomplete="off">
+            <label class="terminal-prompt" id="terminalPrompt" for="terminalInput">
+              <span class="term-user">visitor@scriptvault</span><span class="term-sep">:</span><span class="term-path">~</span><span class="term-sep">$</span>
+            </label>
+            <input
+              id="terminalInput"
+              name="command"
+              type="text"
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              aria-label="Terminal command"
+            />
+          </form>
+        </div>
+      </section>
 
       <p class="stats" id="stats">Loading the vault…</p>
 

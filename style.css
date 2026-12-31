@@ -639,6 +639,10 @@ main {
 
 /* ---------- Windows XP-style Run dialog search ---------- */
 
+.search-big.run-dialog[hidden] {
+  display: none;
+}
+
 .search-big.run-dialog {
   position: relative;
   width: min(540px, 100%);
@@ -917,6 +921,181 @@ main {
 .run-btn:focus-visible {
   outline: 1px dotted #000;
   outline-offset: -4px;
+}
+
+/* ---------- Script Vault Linux terminal ---------- */
+
+.terminal-window {
+  width: min(760px, 100%);
+  margin: 0 auto 16px;
+  overflow: hidden;
+  background: #0b0e0b;
+  border: 1px solid #3b3f39;
+  border-radius: 6px;
+  color: #e7efe3;
+  font-family: var(--font-mono);
+  box-shadow: 0 0 0 1px #070907, 0 12px 28px rgba(0, 0, 0, 0.55);
+  transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.terminal-window:focus-within {
+  border-color: #6c9b62;
+  box-shadow: 0 0 0 1px #070907, 0 0 0 2px rgba(123, 212, 75, 0.14), 0 12px 28px rgba(0, 0, 0, 0.55);
+}
+
+.terminal-titlebar {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 32px;
+  padding: 0 12px;
+  background: linear-gradient(to bottom, #30342e, #20241f);
+  border-bottom: 1px solid #3b3f39;
+  color: #cbd5c6;
+  font-size: 11.5px;
+  user-select: none;
+}
+
+.terminal-icon {
+  color: #7bd44b;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+
+.terminal-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.terminal-badge {
+  padding: 1px 6px;
+  border: 1px solid #4a4f47;
+  border-radius: 3px;
+  background: #171a16;
+  color: #8e998a;
+  font-size: 10px;
+  letter-spacing: 0.04em;
+}
+
+.terminal-body {
+  padding: 14px 16px 12px;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at 50% 0%, rgba(51, 92, 41, 0.16), transparent 70%),
+    #0b0e0b;
+}
+
+.terminal-output {
+  max-height: 300px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  font-size: 13px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  scrollbar-color: #3f4a3b #0b0e0b;
+  scrollbar-width: thin;
+}
+
+.term-line {
+  min-height: 1.55em;
+  white-space: pre-wrap;
+}
+
+.terminal-output .term-line {
+  padding-right: 4px;
+}
+
+.term-user {
+  color: #8fdf5b;
+  font-weight: 700;
+}
+
+.term-path {
+  color: #6cb6ff;
+  font-weight: 700;
+}
+
+.term-sep {
+  color: #d7e2d2;
+}
+
+.term-command {
+  color: #f4faef;
+}
+
+.term-dir {
+  color: #6cb6ff;
+  font-weight: 700;
+}
+
+.term-exec {
+  color: #8fdf5b;
+}
+
+.term-doc {
+  color: #e5d48a;
+}
+
+.term-perms,
+.term-size {
+  color: #8e998a;
+}
+
+.term-muted {
+  color: #8e998a;
+}
+
+.term-hint {
+  color: #8fdf5b;
+  font-weight: 700;
+}
+
+.term-error {
+  color: #ff8178;
+}
+
+.term-file {
+  color: #c7d3c2;
+}
+
+.term-help-cmd {
+  display: inline-block;
+  min-width: 150px;
+  color: #8fdf5b;
+}
+
+.terminal-input-line {
+  display: flex;
+  align-items: baseline;
+  margin-top: 4px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.terminal-prompt {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  cursor: text;
+}
+
+.terminal-input-line input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 1.6em;
+  margin-left: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  background: transparent;
+  color: #f4faef;
+  font: inherit;
+  caret-color: #7bd44b;
 }
 
 .stats {
