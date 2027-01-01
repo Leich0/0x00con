@@ -15,7 +15,9 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const SCRIPTS_DIR = join(ROOT, "scripts");
+const THUMBS_DIR = join(ROOT, "assets", "thumbnails");
 const OUTPUT = join(ROOT, "scripts.json");
+const THUMB_EXTS = new Set([".svg", ".png", ".jpg", ".jpeg", ".webp", ".gif"]);
 
 const LANGS = {
   ".sh": "Bash",
@@ -87,6 +89,18 @@ function dateKey(value) {
   return str;
 }
 
+const thumbFiles = new Map();
+try {
+  for (const name of await readdir(THUMBS_DIR)) {
+    if (name.startsWith(".")) continue;
+    const ext = extname(name).toLowerCase();
+    if (!THUMB_EXTS.has(ext)) continue;
+    thumbFiles.set(name.slice(0, -ext.length).toLowerCase(), `assets/thumbnails/${name}`);
+  }
+} catch {
+  /* no thumbnails folder yet */
+}
+
 const files = await walk(SCRIPTS_DIR);
 const scripts = [];
 
@@ -99,9 +113,12 @@ for (const file of files) {
   const folder = rel.split("/")[1] ?? "";
   const meta = parseMeta(code);
   const info = await stat(file);
+  const id = rel.replace(/^scripts\//, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const baseName = fileName.replace(/\.[^.]+$/, "").toLowerCase();
+  const thumbnail = String(meta.thumbnail ?? "").trim() || thumbFiles.get(id.toLowerCase()) || thumbFiles.get(baseName) || "";
 
-  scripts.push({
-    id: rel.replace(/^scripts\//, "").replace(/[^a-zA-Z0-9]+/g, "-").replace(/^-|-$/g, ""),
+  const script = {
+    id,
     file: rel,
     folder,
     fileName,
@@ -112,7 +129,9 @@ for (const file of files) {
     date: meta.date || headerDate(info.mtime),
     language: LANGS[ext] || (ext ? ext.slice(1).toUpperCase() : folder || "Other"),
     code,
-  });
+  };
+  if (thumbnail) script.thumbnail = thumbnail;
+  scripts.push(script);
 }
 
 scripts.sort((a, b) => dateKey(b.date).localeCompare(dateKey(a.date)) || a.title.localeCompare(b.title));

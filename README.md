@@ -19,12 +19,19 @@ Prefer to do it by hand? Drop a file in `scripts/<language>/` with a header comm
 # @title: Scream
 # @description: Runs any command and yells its output in ALL CAPS.
 # @tags: fun, prank, terminal
+# @thumbnail: assets/thumbnails/scream.png
 # @run: ./scream.sh echo "hello world"
 # @date: MM/DD/YYYY
 ```
 
 Use `#` for Bash/Python, `//` for JS/CSS, `--` for Lua/SQL the parser accepts all three.
 Only `@title` and `@description` are required; the rest are optional.
+
+### Thumbnails
+
+Every script can have its own card thumbnail. The **Submit a script** form includes a thumbnail maker with style presets, icon, accent color and an optional image upload. Generated thumbnails are stored inline in the script's `@thumbnail` header so a single pull request ships both the script and its thumbnail.
+
+Prefer doing it by hand? Either reference an image path in `@thumbnail` (for example `assets/thumbnails/my-script.png`), or drop an image into `assets/thumbnails/` named after the script's id or file name (`assets/thumbnails/my_script.svg` for `scripts/bash/my_script.sh`). `build.mjs` picks it up automatically. Scripts without a thumbnail keep the little code-preview window.
 
 2. Run `node build.mjs`.
 3. Preview with `node build.mjs --serve` and open <http://localhost:4173>.
